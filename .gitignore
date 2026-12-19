@@ -1,0 +1,31 @@
+# .gitignore
+
+# Environment & Secret Configuration
+config/config.php
+config/database.php
+.env
+.env.local
+
+# Database backups & dumps
+data/*.sql
+data/*.bak
+data/*.sqlite
+data/*.json
+!data/categories.json
+
+# Logs & Temporary files
+logs/*.log
+*.log
+tmp/
+temp/
+upload/
+uploads/*
+!uploads/.gitkeep
+
+# IDE & OS Specific
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
