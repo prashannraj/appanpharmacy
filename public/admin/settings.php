@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Settings with SMTP Mail Configuration
- * Developed by Vineet
+ * Appan Pharmacy Management System - Settings with SMTP Mail Configuration
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';
@@ -241,7 +241,7 @@ if(get('action')==='backup_mysql'){
 
         // ── Build a fully phpMyAdmin & mysqldump compatible SQL dump ──
         $lines = [];
-        $lines[] = "-- DRXStore MySQL Backup";
+        $lines[] = "-- Appan Pharmacy Management System MySQL Backup";
         $lines[] = "-- Generated   : ".date('Y-m-d H:i:s');
         $lines[] = "-- Database    : {$dbName}";
         $lines[] = "-- App Version : ".APP_NAME." v".APP_VERSION;
@@ -314,7 +314,7 @@ if(get('action')==='backup_mysql'){
         $lines[] = "SET FOREIGN_KEY_CHECKS = 1;";
         $lines[] = "SET UNIQUE_CHECKS = 1;";
         $lines[] = "";
-        $lines[] = "-- DRXStore backup complete. Tables: ".count($tables).". Generated: ".date('Y-m-d H:i:s');
+        $lines[] = "-- Appan Pharmacy Management System backup complete. Tables: ".count($tables).". Generated: ".date('Y-m-d H:i:s');
 
         $out = implode("\n", $lines);
         $filename = 'drxstore_backup_'.$dbName.'_'.date('Ymd_His').'.sql';
@@ -364,7 +364,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && post('action')==='restore_mysql'){
         setFlash('danger','SQL file is empty or too small to be a valid backup.');
         header('Location: index.php?p=settings'); exit;
     }
-    // Accept DRXStore backups OR any valid SQL file (e.g. phpMyAdmin exports)
+    // Accept Appan Pharmacy Management System backups OR any valid SQL file (e.g. phpMyAdmin exports)
     $looksLikeSql = (
         stripos($sqlContent, 'CREATE TABLE') !== false ||
         stripos($sqlContent, 'INSERT INTO')  !== false ||
@@ -749,7 +749,7 @@ adminHeader('Settings','settings');
         <form method="POST" enctype="multipart/form-data"><?=csrfField()?><input type="hidden" name="action" value="restore_mysql">
           <div class="form-group"><label class="form-label">Upload .sql File</label>
             <input class="form-control" type="file" name="sql_file" accept=".sql" required>
-            <div class="form-hint">Accepts DRXStore backups or phpMyAdmin exports.</div>
+            <div class="form-hint">Accepts Appan Pharmacy Management System backups or phpMyAdmin exports.</div>
           </div>
           <!-- SECURITY (M2): Admin must re-enter their password to execute restore -->
           <div class="form-group"><label class="form-label">Confirm Your Admin Password <span class="req">*</span></label>

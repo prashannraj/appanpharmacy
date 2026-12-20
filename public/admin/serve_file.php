@@ -1,8 +1,8 @@
 <?php
 /**
- * DRXStore - Secure File Server for prescriptions
+ * Appan Pharmacy Management System - Secure File Server for prescriptions
  * Serves uploaded files (prescriptions) through PHP, avoiding direct web access 403s
- * Developed by Vineet
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

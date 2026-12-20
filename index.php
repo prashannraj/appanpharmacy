@@ -1,8 +1,8 @@
-<?php
+﻿<?php
 /**
- * DRXStore v3.2.0 - Front Controller
- * Works from root OR any subdirectory (drxstore, webroot, etc.)
- * Developed by Vineet
+ * Appan Pharmacy Management System v3.2.0 - Front Controller
+ * Works from root OR any subdirectory (Appan Pharmacy Management System, webroot, etc.)
+ * Developed by Appan Technology Pvt. Ltd.
  */
 
 // Buffer ALL output - prevents "headers already sent" from any warning/notice
@@ -29,13 +29,13 @@ startSession();
 
 $p = preg_replace('/[^a-z0-9_]/', '', get('p', ''));
 
-// ── Setup guard ──────────────────────────────────────────────────────────
+// â”€â”€ Setup guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Check settings table exists AND has a row (not just table present but empty)
 $setupDone = false;
 try {
     $setupDone = $db->count('settings') > 0;
 } catch (Exception $e) {
-    // Table might not exist yet — treat as not set up
+    // Table might not exist yet â€” treat as not set up
     $setupDone = false;
 }
 

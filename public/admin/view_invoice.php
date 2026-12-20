@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - View Invoice from History (Legal Format — matches invoice.php)
- * Developed by Vineet
+ * Appan Pharmacy Management System - View Invoice from History (Legal Format — matches invoice.php)
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

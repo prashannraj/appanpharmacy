@@ -1,6 +1,6 @@
-# DRXStore-to-AppanPharmacy Remediation Matrix
+# Appan Pharmacy Management System-to-AppanPharmacy Remediation Matrix
 
-| ID | Vulnerability / Issue | Original DRXStore Behavior | Target File / Module | Proposed Remediation & Fix | Test Case & Verification | Priority |
+| ID | Vulnerability / Issue | Original Appan Pharmacy Management System Behavior | Target File / Module | Proposed Remediation & Fix | Test Case & Verification | Priority |
 |---|---|---|---|---|---|---|
 | **DRX-01** | SMTP Encryption Key | Predictable fallback SMTP encryption key hardcoded in source code. | `config/` / `helpers/` | Load secrets from environment config (`.env` or secure `config.php`), generate cryptographically secure keys, validate on startup. | Verify application fails safe or prompts setup when encryption key is missing; verify key uniqueness. | **High** |
 | **DRX-02** | Plain-text Password Email | Staff account creation emails plain-text passwords directly. | `public/admin/users.php` | Remove plain-text password emailing. Implement secure single-use token invitation links with expiration and hashing. | Test staff creation generates token link; verify plain-text password is never transmitted. | **High** |

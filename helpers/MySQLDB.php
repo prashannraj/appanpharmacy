@@ -1,10 +1,10 @@
-<?php
+﻿<?php
 /**
- * DRXStore - MySQL PDO Adapter v2 (High Performance)
+ * Appan Pharmacy Management System - MySQL PDO Adapter v2 (High Performance)
  * - All operations use SQL directly (no full table loads)
  * - Indexes auto-created on first boot
  * - Raw PDO exposed for SQL aggregation in reports/ledger
- * Developed by Vineet
+ * Developed by Appan Technology Pvt. Ltd.
  */
 class MySQLDB {
     private PDO $pdo;
@@ -324,7 +324,7 @@ class MySQLDB {
             }
         }
 
-        // ── Add performance indexes ────────────────────────────────────────
+        // â”€â”€ Add performance indexes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         foreach (self::indexDefinitions() as $tbl => $indexes) {
             // Check if table exists first
             $exists = $this->pdo->query("SHOW TABLES LIKE '{$tbl}'")->fetch();
@@ -338,12 +338,12 @@ class MySQLDB {
             foreach ($indexes as $idxName => $cols) {
                 if (!in_array($idxName, $existingIdx)) {
                     try { $this->pdo->exec("CREATE INDEX `{$idxName}` ON `{$tbl}` {$cols}"); }
-                    catch (Exception $e) {} // Already exists or unsupported — ignore
+                    catch (Exception $e) {} // Already exists or unsupported â€” ignore
                 }
             }
         }
 
-        // ── v3.1.0 migration: upgrade mrp column precision ────────────────────
+        // â”€â”€ v3.1.0 migration: upgrade mrp column precision â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // DECIMAL(10,2) cannot store 4-decimal per-unit MRP; upgrade to DECIMAL(10,4).
         // Applied to batches, sales_items, and po_items.
         foreach (['batches', 'sales_items', 'po_items'] as $_mrpTbl) {
@@ -355,11 +355,11 @@ class MySQLDB {
             } catch (Exception $e) {}
         }
 
-        // ── v3.1.1 migration: upgrade purchase_price column precision ─────────
+        // â”€â”€ v3.1.1 migration: upgrade purchase_price column precision â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // DECIMAL(10,2) loses sub-unit precision when storing per-unit cost of
-        // strip-based medicines (e.g. ₹120/strip ÷ 10 = ₹12.0000/unit is fine,
-        // but ₹55/strip ÷ 10 = ₹5.5000 rounds to ₹5.50 — not harmful, but
-        // ₹37/strip ÷ 7 = ₹5.2857 would be truncated). Upgrade to DECIMAL(10,4).
+        // strip-based medicines (e.g. â‚¹120/strip Ã· 10 = â‚¹12.0000/unit is fine,
+        // but â‚¹55/strip Ã· 10 = â‚¹5.5000 rounds to â‚¹5.50 â€” not harmful, but
+        // â‚¹37/strip Ã· 7 = â‚¹5.2857 would be truncated). Upgrade to DECIMAL(10,4).
         try {
             $ppCol = $this->pdo->query("SHOW COLUMNS FROM `batches` LIKE 'purchase_price'")->fetch(PDO::FETCH_ASSOC);
             if ($ppCol && preg_match('/decimal\(10,2\)/i', $ppCol['Type'] ?? '')) {
@@ -367,7 +367,7 @@ class MySQLDB {
             }
         } catch (Exception $e) {}
 
-        // ── Self-heal corrupted currency ──────────────────────────────────
+        // â”€â”€ Self-heal corrupted currency â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         try {
             $row = $this->pdo->query("SELECT currency FROM `settings` LIMIT 1")->fetch(PDO::FETCH_ASSOC);
             if ($row) {
@@ -381,7 +381,7 @@ class MySQLDB {
         } catch (Exception $e) {}
     }
 
-    // ── CRUD: All operations use SQL directly — no full table loads ──────────
+    // â”€â”€ CRUD: All operations use SQL directly â€” no full table loads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     public function table(string $t): array {
         try { return $this->pdo->query("SELECT * FROM `{$t}`")->fetchAll(); }
@@ -399,7 +399,7 @@ class MySQLDB {
         return (int)$this->pdo->lastInsertId();
     }
 
-    /** Update directly via SQL — no full table scan */
+    /** Update directly via SQL â€” no full table scan */
     public function update(string $t, callable $w, array $p): int {
         unset($p['id']);
         $p = $this->sanitize($p);
@@ -430,7 +430,7 @@ class MySQLDB {
         return $n;
     }
 
-    /** Update by ID directly — fastest path, bypasses callable */
+    /** Update by ID directly â€” fastest path, bypasses callable */
     public function updateById(string $t, int $id, array $p): int {
         unset($p['id']);
         $p = $this->sanitize($p);
@@ -441,7 +441,7 @@ class MySQLDB {
         return $stmt->rowCount();
     }
 
-    /** Delete by ID directly — fastest path */
+    /** Delete by ID directly â€” fastest path */
     public function deleteById(string $t, int $id): int {
         return $this->pdo->prepare("DELETE FROM `{$t}` WHERE id=?")->execute([$id]) ? 1 : 0;
     }
@@ -467,7 +467,7 @@ class MySQLDB {
         return null;
     }
 
-    /** Fast SQL COUNT — no PHP loop */
+    /** Fast SQL COUNT â€” no PHP loop */
     public function count(string $t, ?callable $w = null): int {
         if ($w === null) {
             try { return (int)$this->pdo->query("SELECT COUNT(*) FROM `{$t}`")->fetchColumn(); }
@@ -476,7 +476,7 @@ class MySQLDB {
         return count($this->find($t, $w));
     }
 
-    /** Fast SQL SUM — no PHP loop */
+    /** Fast SQL SUM â€” no PHP loop */
     public function sum(string $t, string $f, ?callable $w = null): float {
         if ($w === null) {
             try { return (float)($this->pdo->query("SELECT COALESCE(SUM(`{$f}`),0) FROM `{$t}`")->fetchColumn() ?? 0); }

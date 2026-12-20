@@ -1,14 +1,14 @@
-<?php
+﻿<?php
 /**
- * DRXStore - Helper Functions
- * Developed by Vineet
+ * Appan Pharmacy Management System - Helper Functions
+ * Developed by Appan Technology Pvt. Ltd.
  */
 
-/* ── Output ── */
+/* â”€â”€ Output â”€â”€ */
 function e($v): string { return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 /**
  * Returns the currency HTML entity, robust against DB charset corruption.
- * Maps stored value → safe HTML entity. Handles: &#8377; INR ₹ ? ??? etc.
+ * Maps stored value â†’ safe HTML entity. Handles: &#8377; INR â‚¹ ? ??? etc.
  */
 function currencySymbol(): string {
     static $sym = null;
@@ -21,10 +21,10 @@ function currencySymbol(): string {
     // Safe ASCII codes (new system)
     $codeMap = ['INR'=>'&#8377;','USD'=>'$','EUR'=>'&euro;','GBP'=>'&pound;','JPY'=>'&#165;'];
     if (isset($codeMap[$raw])) { $sym = $codeMap[$raw]; return $sym; }
-    // Detect raw UTF-8 rupee character ₹ (U+20B9) and common variants
-    if ($raw === "â¹" || $raw === '₹') { $sym = '&#8377;'; return $sym; }
-    if ($raw === '€') { $sym = '&euro;'; return $sym; }
-    if ($raw === '£') { $sym = '&pound;'; return $sym; }
+    // Detect raw UTF-8 rupee character â‚¹ (U+20B9) and common variants
+    if ($raw === "Ã¢Â‚Â¹" || $raw === 'â‚¹') { $sym = '&#8377;'; return $sym; }
+    if ($raw === 'â‚¬') { $sym = '&euro;'; return $sym; }
+    if ($raw === 'Â£') { $sym = '&pound;'; return $sym; }
     // Anything that looks corrupted (contains '?', is empty, too long, non-ASCII junk)
     if ($raw === '' || $raw === '?' || $raw === '??' || $raw === '???' || strpos($raw,'?') !== false) {
         // Auto-repair: write &#8377; back to DB so future loads work
@@ -60,14 +60,14 @@ function stockChip(int $qty): string {
     return '<span class="chip chip-green">' . $qty . ' units</span>';
 }
 
-/* ── Input ── */
+/* â”€â”€ Input â”€â”€ */
 function post(string $k, string $d = ''): string  { return trim((string)($_POST[$k] ?? $d)); }
 function get(string $k,  string $d = ''): string  { return trim((string)($_GET[$k]  ?? $d)); }
 function postInt(string $k, int $d = 0): int      { return max(0, (int)($_POST[$k] ?? $d)); }
 function getInt(string $k,  int $d = 0): int      { return max(0, (int)($_GET[$k]  ?? $d)); }
 function postFloat(string $k, float $d = 0): float { return max(0.0, (float)($_POST[$k] ?? $d)); }
 
-/* ── Settings ── */
+/* â”€â”€ Settings â”€â”€ */
 function getSettings(): array {
     global $db;
     static $cached = null;
@@ -81,7 +81,7 @@ function storeName(): string  { return getSettings()['store_name']  ?? APP_NAME;
 function storeEmail(): string { return getSettings()['store_email'] ?? ADMIN_EMAIL; }
 function storeCurrency(): string { return currencySymbol(); }
 
-/* ── Flash messages ── */
+/* â”€â”€ Flash messages â”€â”€ */
 function setFlash(string $type, string $msg): void {
     startSession(); $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];
 }
@@ -91,7 +91,7 @@ function getFlash(): ?array {
     return null;
 }
 
-/* ── Pagination ── */
+/* â”€â”€ Pagination â”€â”€ */
 function paginate(array $items, int $page, int $per = 25): array {
     $total = count($items); $pages = max(1, (int)ceil($total / $per));
     $page  = max(1, min($page, $pages));
@@ -108,7 +108,7 @@ function pagerHtml(array $pag, string $baseUrl): string {
     return $h . '</div>';
 }
 
-/* ── CSRF ── */
+/* â”€â”€ CSRF â”€â”€ */
 function csrfField(): string  { return '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'; }
 function csrfToken(): string  { startSession(); if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
 function verifyCsrf(): void   {
@@ -141,7 +141,7 @@ function csrfUrl(string $url): string {
     return $url . $sep . '_token=' . urlencode($token);
 }
 
-/* ── Brute force ── */
+/* â”€â”€ Brute force â”€â”€ */
 function clientIp(): string {
     // SECURITY (L3): Only trust X-Forwarded-For / HTTP_CLIENT_IP headers when the
     // direct connection (REMOTE_ADDR) comes from a known, trusted reverse proxy.
@@ -156,7 +156,7 @@ function clientIp(): string {
     $isTrustedProxy = in_array($remoteAddr, $trustedProxies, true);
 
     if ($isTrustedProxy) {
-        // Only read the first (leftmost) IP from X-Forwarded-For — it is the client's
+        // Only read the first (leftmost) IP from X-Forwarded-For â€” it is the client's
         foreach (['HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR'] as $k) {
             $v = $_SERVER[$k] ?? '';
             $ip = trim(explode(',', $v)[0]);
@@ -187,7 +187,7 @@ function clearAttempts(string $context): void {
     $db->delete('login_attempts', fn($a) => ($a['ip']??'') === $ip && ($a['context']??'') === $context);
 }
 
-/* ── Sessions ── */
+/* â”€â”€ Sessions â”€â”€ */
 function startSession(): void {
     // Only configure session if it has not started yet AND headers not sent
     if (session_status() === PHP_SESSION_NONE) {
@@ -249,10 +249,10 @@ function requireCustomer(): void { startSession(); if (empty($_SESSION['cust_id'
 function isAdmin(): bool  { return ($_SESSION['admin_role'] ?? '') === 'admin'; }
 function isStaff(): bool  { return ($_SESSION['admin_role'] ?? '') === 'staff'; }
 
-/* ── Secure token ── */
+/* â”€â”€ Secure token â”€â”€ */
 function secureToken(): string { return bin2hex(random_bytes(32)); }
 
-/* ── Mail template ── */
+/* â”€â”€ Mail template â”€â”€ */
 function mailTemplate(string $title, string $body): string {
     $store = storeName(); $year = date('Y');
     $adminEmail = storeEmail();
@@ -270,7 +270,7 @@ code{background:#f1f3f6;padding:2px 6px;border-radius:4px;font-family:monospace}
 <div class="wrap">
   <div class="hdr"><h1>{$store}</h1><p>{$title}</p></div>
   <div class="body">{$body}</div>
-  <div class="footer">Developed with &#x1FAC0; by <strong>Vineet</strong> &nbsp;&bull;&nbsp; &copy; {$year} {$store}</div>
+  <div class="footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong> &nbsp;&bull;&nbsp; &copy; {$year} {$store}</div>
 </div></body></html>
 HTML;
 }
@@ -278,9 +278,9 @@ HTML;
 // Alias
 function mailWrap(string $title, string $body): string { return mailTemplate($title, $body); }
 
-/* ── Base URL (auto-detected, works from root or subdirectory) ── */
+/* â”€â”€ Base URL (auto-detected, works from root or subdirectory) â”€â”€ */
 
-/* ── Amount in Words (INR) ── */
+/* â”€â”€ Amount in Words (INR) â”€â”€ */
 function amountInWords(float $amount): string {
     $ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
              'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
@@ -331,7 +331,7 @@ function siteUrl(string $p = '', array $q = []): string {
     return $scheme . '://' . $host . $path;
 }
 
-/* ── Alert Emails (call from dashboard on admin login) ── */
+/* â”€â”€ Alert Emails (call from dashboard on admin login) â”€â”€ */
 function sendStockAlertEmails(): void {
     global $db;
     // Only send once per day - use a flag file
@@ -357,7 +357,7 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#991b1b">Expired Medicines (' . count($expired) . ')</h3><ul>';
         foreach(array_slice($expired,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' — Batch: ' . e($b['batch_no']??'') . ' — Qty: ' . ($b['quantity']??0) . ' — Expired: ' . ($b['expiry_date']??'') . '</li>';
+            $html .= '<li>' . e($mn) . ' â€” Batch: ' . e($b['batch_no']??'') . ' â€” Qty: ' . ($b['quantity']??0) . ' â€” Expired: ' . ($b['expiry_date']??'') . '</li>';
         }
         $html .= '</ul>';
     }
@@ -366,7 +366,7 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#92400e">Expiring Within ' . EXPIRY_DAYS . ' Days (' . count($expiring) . ')</h3><ul>';
         foreach(array_slice($expiring,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' — Expires: ' . ($b['expiry_date']??'') . ' — Qty: ' . ($b['quantity']??0) . '</li>';
+            $html .= '<li>' . e($mn) . ' â€” Expires: ' . ($b['expiry_date']??'') . ' â€” Qty: ' . ($b['quantity']??0) . '</li>';
         }
         $html .= '</ul>';
     }
@@ -375,13 +375,13 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#92400e">Low Stock (' . count($lowStock) . ' batches)</h3><ul>';
         foreach(array_slice($lowStock,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' — Batch: ' . e($b['batch_no']??'') . ' — Only ' . ($b['quantity']??0) . ' left</li>';
+            $html .= '<li>' . e($mn) . ' â€” Batch: ' . e($b['batch_no']??'') . ' â€” Only ' . ($b['quantity']??0) . ' left</li>';
         }
         $html .= '</ul>';
     }
 
-    $body = mailTemplate('Daily Inventory Alert — ' . date('d M Y'), $html . '<p>Please review and take necessary action from your DRXStore admin panel.</p>');
-    sendMail($to, 'Inventory Alert — ' . $store . ' — ' . date('d M Y'), $body);
+    $body = mailTemplate('Daily Inventory Alert â€” ' . date('d M Y'), $html . '<p>Please review and take necessary action from your Appan Pharmacy Management System admin panel.</p>');
+    sendMail($to, 'Inventory Alert â€” ' . $store . ' â€” ' . date('d M Y'), $body);
 
     // Mark as sent for today
     @file_put_contents($flagFile, date('Y-m-d H:i:s'));

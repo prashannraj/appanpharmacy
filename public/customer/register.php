@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php'; startSession();
 if (!defined('VERIFY_TOKEN_TTL')) define('VERIFY_TOKEN_TTL', 86400);
@@ -32,7 +32,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         // Send verification email
         $store=storeName(); $vurl=siteUrl('verify',['token'=>$token]);
         $body=mailWrap("Verify Your Email","<p>Dear {$name},</p><p>Thank you for registering at <strong>{$store}</strong>!</p><p>Please click the button below to verify your email address:</p><a href='{$vurl}' class='btn'>Verify My Email</a><p>Or copy this link:<br><code>{$vurl}</code></p><p>If you did not register, ignore this email.</p>");
-        sendMail($email,"Verify Your Email — {$store}",$body);
+        sendMail($email,"Verify Your Email â€” {$store}",$body);
         setFlash('success','Account created successfully! A verification link has been sent to ' . $email . '. Please verify your email before logging in.');
         header('Location: index.php?p=cust_login'); exit;
     }
@@ -40,7 +40,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 $cfg=getSettings();
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Register — <?=e($cfg['store_name']??APP_NAME)?></title>
+<title>Register â€” <?=e($cfg['store_name']??APP_NAME)?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="<?php echo assetUrl('assets/css/app.css'); ?>"></head><body>
@@ -60,6 +60,6 @@ $cfg=getSettings();
   </form>
   <div class="auth-divider" style="margin-top:14px">already registered?</div>
   <a href="index.php?p=cust_login" class="btn btn-ghost btn-block">Sign In</a>
-  <div class="auth-footer mt-2">Developed with 🫀 by <strong>Vineet</strong></div>
+  <div class="auth-footer mt-2">Developed with ðŸ«€ by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div></div>
 <script src="<?php echo assetUrl('assets/js/app.js'); ?>"></script></body></html>

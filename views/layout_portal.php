@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 /**
- * DRXStore v4 - Portal Layout (Supplier + Customer)
- * Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System v4 - Portal Layout (Supplier + Customer)
+ * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 function _portalNavIcon(string $name): string {
     $icons = [
@@ -65,7 +65,7 @@ function portalHeader(string $title, string $type, string $activePage, array $na
     }
     echo '<li><a href="index.php?p=logout" data-confirm="Sign out?">' . _portalNavIcon('logout') . 'Sign Out</a></li>' . "\n";
     echo '</ul>';
-    echo '<div class="sb-foot">Developed with 🫀 by <strong>Vineet</strong></div>';
+    echo '<div class="sb-foot">Developed with ðŸ«€ by <strong>Appan Technology Pvt. Ltd.</strong></div>';
     echo '</nav>' . "\n";
 
     echo '<div class="main-content"><header class="topbar">';

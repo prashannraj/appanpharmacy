@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Software Update via GitHub Releases
- * Developed by Vineet
+ * Appan Pharmacy Management System - Software Update via GitHub Releases
+ * Developed by Appan Technology Pvt. Ltd.
  *
  * SECURITY (C2) FIX: Removed manual ZIP upload. Updates are now downloaded
  * directly from the official GitHub Releases page:
@@ -65,7 +65,7 @@ function preUpgradeBackup(string $fromVersion, string $toVersion): string {
         $backupFile = $backupDir . '/' . $label . '.sql';
         global $db;
         $lines   = [];
-        $lines[] = '-- DRXStore Pre-Upgrade MySQL Backup';
+        $lines[] = '-- Appan Pharmacy Management System Pre-Upgrade MySQL Backup';
         $lines[] = '-- From: v' . $fromVersion . '  To: v' . $toVersion;
         $lines[] = '-- Generated: ' . date('Y-m-d H:i:s');
         $lines[] = '-- ' . str_repeat('=', 60);
@@ -152,7 +152,7 @@ function fetchLatestRelease(): array {
     $ctx = stream_context_create([
         'http' => [
             'method'          => 'GET',
-            'header'          => "User-Agent: DRXStore-Updater/" . readInstalledVersion() . " (PHP)\r\n" .
+            'header'          => "User-Agent: Appan Pharmacy Management System-Updater/" . readInstalledVersion() . " (PHP)\r\n" .
                                  "Accept: application/vnd.github+json\r\n",
             'timeout'         => 15,
             'follow_location' => 0, // do NOT follow redirects (SSRF protection)
@@ -234,7 +234,7 @@ function downloadRelease(string $url, string $destFile): int {
         CURLOPT_FOLLOWLOCATION  => true,           // follow GitHub's redirects to CDN
         CURLOPT_MAXREDIRS       => 5,
         CURLOPT_TIMEOUT         => 120,
-        CURLOPT_USERAGENT       => 'DRXStore-Updater/' . readInstalledVersion() . ' (PHP/cURL)',
+        CURLOPT_USERAGENT       => 'Appan Pharmacy Management System-Updater/' . readInstalledVersion() . ' (PHP/cURL)',
         CURLOPT_SSL_VERIFYPEER  => true,
         CURLOPT_SSL_VERIFYHOST  => 2,
         // Validate each redirect host before following
@@ -476,7 +476,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Fetch the .sha256 file (plain text: "abc123...  filename.zip")
                 $shaCtx = stream_context_create(['http' => [
                     'method'  => 'GET',
-                    'header'  => 'User-Agent: DRXStore-Updater/' . readInstalledVersion() . " (PHP)\r\n",
+                    'header'  => 'User-Agent: Appan Pharmacy Management System-Updater/' . readInstalledVersion() . " (PHP)\r\n",
                     'timeout' => 15,
                 ], 'ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
                 $shaRaw = @file_get_contents($release['sha256Url'], false, $shaCtx);
@@ -498,7 +498,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'Expected: ' . $expectedHash . ' | Got: ' . $actualHash
                     );
                 }
-                error_log('[DRXStore] Update ' . $release['tag'] . ' SHA256 verified OK: ' . $actualHash);
+                error_log('[Appan Pharmacy Management System] Update ' . $release['tag'] . ' SHA256 verified OK: ' . $actualHash);
 
                 // Extract
                 $files = extractUpdateZip($zipPath, UPDATE_TMP_DIR);
@@ -636,7 +636,7 @@ adminHeader('Software Update', 'sw_update');
 <div class="page-hdr">
   <div>
     <div class="page-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:middle;opacity:.7"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>Software Update</div>
-    <div class="page-sub">Keep DRXStore up to date from the official GitHub release</div>
+    <div class="page-sub">Keep Appan Pharmacy Management System up to date from the official GitHub release</div>
   </div>
   <a href="<?=GITHUB_REPO_URL?>" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
     <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="margin-right:4px"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -674,7 +674,7 @@ if ($_swBackupFile && file_exists($_swBackupFile)):
       <div style="width:52px;height:52px;background:var(--g1);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><line x1="12" y1="22" x2="12" y2="12"/></svg></div>
       <div>
         <div style="font-size:1.5rem;font-weight:700;color:var(--acc)">v<?=e($currentVersion)?></div>
-        <div style="font-size:.8rem;color:var(--g5)">DRXStore</div>
+        <div style="font-size:.8rem;color:var(--g5)">Appan Pharmacy Management System</div>
       </div>
     </div>
   </div>
@@ -750,7 +750,7 @@ if ($_swBackupFile && file_exists($_swBackupFile)):
     <div class="card-hdr"><div class="card-title">Check for Updates</div></div>
     <div class="card-body">
       <p style="font-size:.83rem;color:var(--g6);margin-top:0">
-        Click the button below to query the GitHub Releases API and check whether a newer version of DRXStore is available.
+        Click the button below to query the GitHub Releases API and check whether a newer version of Appan Pharmacy Management System is available.
         No files are downloaded until you confirm.
       </p>
       <form method="POST" id="checkForm">

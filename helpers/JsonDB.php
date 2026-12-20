@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 /**
- * DRXStore - JsonDB Engine
- * Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System - JsonDB Engine
+ * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 class JsonDB {
     private string $dir;

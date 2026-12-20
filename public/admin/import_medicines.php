@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Bulk Import Medicines via CSV
- * Developed by Vineet
+ * Appan Pharmacy Management System - Bulk Import Medicines via CSV
+ * Developed by Appan Technology Pvt. Ltd.
  *
  * BUG FIX: Page was not registered in index.php route map — preview redirect
  * returned a 404 so the session preview data was never displayed. Route

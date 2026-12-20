@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Medicines with inline Import (CSV only)
- * Developed by Vineet
+ * Appan Pharmacy Management System - Medicines with inline Import (CSV only)
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

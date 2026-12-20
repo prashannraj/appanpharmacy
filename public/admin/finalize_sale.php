@@ -1,8 +1,8 @@
 <?php
 /**
- * DRXStore - Finalize Sale
+ * Appan Pharmacy Management System - Finalize Sale
  * Uses per-medicine GST rate. Default 18% if not set.
- * Developed by Vineet
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

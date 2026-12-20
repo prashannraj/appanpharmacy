@@ -1,4 +1,4 @@
-# Security Policy
+﻿# Security Policy
 
 ## Supported Versions
 
@@ -13,7 +13,7 @@
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-If you discover a security vulnerability in DRXStore, please report it privately via a [GitHub Security Advisory](https://github.com/psvim/drxstore/security/advisories/new) or by emailing **vops@tuta.io**.
+If you discover a security vulnerability in Appan Pharmacy Management System, please report it privately via a [GitHub Security Advisory](https://github.com/psvim/Appan Pharmacy Management System/security/advisories/new) or by emailing **techappan@gmail.com**.
 
 ### Please include:
 * A clear description of the issue
@@ -32,21 +32,21 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 
 ## Disclosure History
 
-### 3.2.0 — November 2026
+### 3.2.0 â€” November 2026
 * **Reported by:** Peter Wilfahrt ([GitHub](https://github.com/p-w) | [Web](https://pw.is))
-* **Overview:** Peter identified a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`). The `save_prices` POST branch was gated only on a status value that silently defaulted to `pending` when the supplied `po_id` did not belong to the requesting supplier, and the subsequent price/status writes were keyed only on `po_id` with no ownership check. This allowed an authenticated supplier to set arbitrary line-item prices and totals, and flip the status, on any purchase order in the system — including ones belonging to other suppliers. He reported the issue privately via GitHub Private Vulnerability Reporting with a proof of concept and a ready-to-apply patch.
+* **Overview:** Peter identified a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`). The `save_prices` POST branch was gated only on a status value that silently defaulted to `pending` when the supplied `po_id` did not belong to the requesting supplier, and the subsequent price/status writes were keyed only on `po_id` with no ownership check. This allowed an authenticated supplier to set arbitrary line-item prices and totals, and flip the status, on any purchase order in the system â€” including ones belonging to other suppliers. He reported the issue privately via GitHub Private Vulnerability Reporting with a proof of concept and a ready-to-apply patch.
 
 | ID | Severity | Issue Summary |
 | :--- | :--- | :--- |
 | **M1** | **Medium** | **Broken Access Control (IDOR):** `public/supplier/orders.php` allowed the `save_prices` branch to execute for any `po_id`, regardless of supplier ownership, because the null case from the ownership-filtered lookup was never checked before entering the branch (`CWE-639`). |
 
-* **Tracking:** [GHSA-v987-pm7m-r8mf](https://github.com/psvim/drxstore/security/advisories/GHSA-v987-pm7m-r8mf)
+* **Tracking:** [GHSA-v987-pm7m-r8mf](https://github.com/psvim/Appan Pharmacy Management System/security/advisories/GHSA-v987-pm7m-r8mf)
 * **CVSS v3.1 Score:** **6.5** (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N`)
 * **CWE References:** `CWE-639` (Authorization Bypass Through User-Controlled Key)
 
 ---
 
-### 3.1.0 — November 2026
+### 3.1.0 â€” November 2026
 * **Reported by:** Peter Wilfahrt ([GitHub](https://github.com/p-w) | [Web](https://pw.is))
 * **Overview:** Peter identified missing authentication on the `get_batches` endpoint (`public/admin/get_batches.php`), which called `startSession()` instead of `requireStaff()`, allowing unauthenticated inventory enumeration (batch numbers, stock quantities, MRPs, and expiry dates). He reported the issue privately via GitHub Private Vulnerability Reporting with a ready-to-apply patch.
 
@@ -59,16 +59,16 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 
 ---
 
-### 3.0.0 — October 2026
+### 3.0.0 â€” October 2026
 * **Reported by:** Anil Kumar Voleti ([LinkedIn Profile](https://www.linkedin.com/in/voleti-anil/))
-* **Overview:** Anil identified two critical vulnerabilities in DRXStore 2.0.0 through independent research on a local installation. He reported them privately, coordinated the timeline, and performed independent patch verification against the `v3.0.0` release.
+* **Overview:** Anil identified two critical vulnerabilities in Appan Pharmacy Management System 2.0.0 through independent research on a local installation. He reported them privately, coordinated the timeline, and performed independent patch verification against the `v3.0.0` release.
 
 | ID | Severity | Issue Summary |
 | :--- | :--- | :--- |
 | **C1** | **Critical** | **Broken Authorization:** `requireAdmin()` checked session existence but not the user role, granting staff users access to all admin pages. Combined with `users.php` accepting the `role` field from POST without restriction, a staff user could escalate to admin. |
 | **C2** | **Critical** | **Remote Code Execution (RCE):** The software updater accepted an arbitrary uploaded ZIP archive with no file-type restrictions or signature verification. An uploaded PHP file could be requested directly over HTTP and executed. |
 
-* **Tracking:** [GHSA-7xhx-j29g-xgx4](https://github.com/psvim/drxstore/security/advisories/GHSA-7xhx-j29g-xgx4)
+* **Tracking:** [GHSA-7xhx-j29g-xgx4](https://github.com/psvim/Appan Pharmacy Management System/security/advisories/GHSA-7xhx-j29g-xgx4)
 * **CVE Status:** Pending
 * **CVSS v3.1 Score:** **8.8** (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H`)
 * **CWE References:** `CWE-863` (Incorrect Authorization), `CWE-434` (Unrestricted Upload of File with Dangerous Type)
@@ -84,7 +84,7 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 * **Injection Defense:** All database queries are parameterised; HTML outputs are escaped using `e()` (`htmlspecialchars`).
 * **Data Encryption:** Sensitive configurations (such as SMTP passwords) are encrypted using **AES-256-GCM** at rest.
 * **Authentication Security:** Rate limiting and IP lockout active across all login forms and the supplier contact interface. `session_regenerate_id(true)` executed upon authentication; 2-hour idle timeout enforced.
-* **Secure Updater:** Updates are restricted to official releases fetched strictly from `github.com/psvim/drxstore` via the GitHub API. Direct user-uploaded archives are rejected, and executable file types are blocked during extraction.
+* **Secure Updater:** Updates are restricted to official releases fetched strictly from `github.com/psvim/Appan Pharmacy Management System` via the GitHub API. Direct user-uploaded archives are rejected, and executable file types are blocked during extraction.
 * **Hardened Security Headers:** Admin responses enforce strict HTTP headers (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
 * **Path & Directory Protection:** Web server rules (`nginx.conf.example`, `.htaccess`) and PHP-level entry guards block direct HTTP access to internal directories (`/data`, `/config`, `/helpers`, `/views`).
 * **Password Policy:** Minimum 8-character passwords with mandatory numeric or special character requirements enforced.

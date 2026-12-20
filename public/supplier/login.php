@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php'; startSession();
 if(!empty($_SESSION['supplier_id'])){header('Location: index.php?p=sup_dash');exit;}
@@ -23,7 +23,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 $cfg=getSettings();
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Supplier Login — <?=e($cfg['store_name']??APP_NAME)?></title>
+<title>Supplier Login â€” <?=e($cfg['store_name']??APP_NAME)?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="<?= assetUrl('assets/css/app.css') ?>"></head><body>
@@ -40,6 +40,6 @@ $cfg=getSettings();
   </form>
   <div class="auth-divider" style="margin-top:16px">other portals</div>
   <div class="flex gap-2 justify-center flex-wrap"><a href="index.php?p=login" class="btn btn-ghost btn-sm">Admin</a><a href="index.php?p=cust_login" class="btn btn-ghost btn-sm">Patient</a></div>
-  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Vineet</strong></div>
+  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div></div>
 <script src="<?= assetUrl('assets/js/app.js') ?>"></script></body></html>

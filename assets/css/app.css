@@ -1,6 +1,6 @@
-/*
- * DRXStore v1.0 — Complete Stylesheet
- * Developed with love by Vineet | vops@tuta.io
+﻿/*
+ * Appan Pharmacy Management System v1.0 â€” Complete Stylesheet
+ * Developed with love by Appan Technology Pvt. Ltd. | techappan@gmail.com
  * Navy Blue professional theme. Zero emojis.
  */
 :root{
@@ -27,10 +27,10 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 button,input,select,textarea{font-family:inherit}
 
-/* ── App layout ── */
+/* â”€â”€ App layout â”€â”€ */
 .app-layout{display:flex;min-height:100vh}
 
-/* ── Sidebar ── */
+/* â”€â”€ Sidebar â”€â”€ */
 .sidebar{
   width:var(--sb-w);background:var(--sb-bg);
   position:fixed;top:0;left:0;height:100vh;z-index:400;
@@ -57,10 +57,10 @@ button,input,select,textarea{font-family:inherit}
 .sb-foot a{color:rgba(255,255,255,.28);font-size:.65rem}
 .sb-foot a:hover{color:rgba(255,255,255,.55);text-decoration:none}
 
-/* ── Main ── */
+/* â”€â”€ Main â”€â”€ */
 .main-content{margin-left:var(--sb-w);flex:1;display:flex;flex-direction:column;min-width:0}
 
-/* ── Topbar ── */
+/* â”€â”€ Topbar â”€â”€ */
 .topbar{height:52px;background:#fff;border-bottom:1px solid var(--g3);display:flex;align-items:center;gap:10px;padding:0 20px;position:sticky;top:0;z-index:200;box-shadow:0 1px 3px rgba(10,35,66,.06)}
 .topbar-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -78,21 +78,21 @@ button,input,select,textarea{font-family:inherit}
 .mob-overlay{display:none;position:fixed;inset:0;background:rgba(6,15,30,.55);z-index:399}
 .mob-overlay.open{display:block}
 
-/* ── Page ── */
+/* â”€â”€ Page â”€â”€ */
 .page-wrap{padding:18px;flex:1}
 .page-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .page-title{font-size:1.18rem;font-weight:700;letter-spacing:-.01em;color:var(--g9)}
 .page-sub{font-size:.75rem;color:var(--g6);margin-top:2px}
 .page-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-/* ── Cards ── */
+/* â”€â”€ Cards â”€â”€ */
 .card{background:#fff;border:1px solid var(--g3);border-radius:var(--rxl);box-shadow:var(--sh)}
 .card-hdr{padding:13px 16px 11px;border-bottom:1px solid var(--g3);display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:var(--rxl) var(--rxl) 0 0}
 .card-title{font-size:.845rem;font-weight:700;color:var(--g8)}
 .card-body{padding:16px}
 .card-body.p0,.p0{padding:0!important}
 
-/* ── Stats ── */
+/* â”€â”€ Stats â”€â”€ */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:18px}
 .stat{background:#fff;border:1px solid var(--g3);border-radius:var(--rxl);padding:14px;box-shadow:var(--sh);transition:box-shadow var(--t),transform var(--t)}
 .stat:hover{box-shadow:var(--sh-md);transform:translateY(-1px)}
@@ -111,11 +111,11 @@ button,input,select,textarea{font-family:inherit}
 .stat .stat-ico{background:var(--sb,var(--navy-lt));color:var(--sc,var(--navy))}
 .stat .stat-val{color:var(--sc,var(--navy))}
 
-/* ── Dash grid ── */
+/* â”€â”€ Dash grid â”€â”€ */
 .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .col-2{grid-column:span 2}
 
-/* ── Alerts ── */
+/* â”€â”€ Alerts â”€â”€ */
 .alert{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:var(--rl);margin-bottom:12px;font-size:.82rem;border:1px solid transparent}
 .alert-success{background:var(--green-lt);border-color:#bbf7d0;color:var(--green)}
 .alert-danger {background:var(--red-lt);  border-color:#fecaca; color:var(--red)  }
@@ -125,7 +125,7 @@ button,input,select,textarea{font-family:inherit}
 .alert-close{background:none;border:none;cursor:pointer;font-size:.9rem;color:inherit;opacity:.5;margin-left:auto;padding:0;flex-shrink:0;line-height:1}
 .alert-close:hover{opacity:.9}
 
-/* ── Buttons ── */
+/* â”€â”€ Buttons â”€â”€ */
 .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:var(--r);font-size:.8rem;font-weight:600;border:1px solid transparent;cursor:pointer;transition:filter var(--t),transform var(--t);text-decoration:none;white-space:nowrap;line-height:1.4;letter-spacing:.01em}
 .btn:hover{filter:brightness(.91);text-decoration:none}
 .btn:active{transform:scale(.97)}
@@ -140,7 +140,7 @@ button,input,select,textarea{font-family:inherit}
 .btn-block{width:100%;justify-content:center}
 .btn-icon {padding:5px;width:30px;height:30px;justify-content:center;border-radius:5px}
 
-/* ── Forms ── */
+/* â”€â”€ Forms â”€â”€ */
 .form-group{margin-bottom:13px}
 .form-label{display:block;font-size:.75rem;font-weight:600;color:var(--g7);margin-bottom:4px}
 .req{color:var(--red)}
@@ -155,7 +155,7 @@ select.form-control{cursor:pointer;background-image:url("data:image/svg+xml,%3Cs
 .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .form-section{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g5);margin:15px 0 9px;padding-bottom:6px;border-bottom:1px solid var(--g3)}
 
-/* ── Table ── */
+/* â”€â”€ Table â”€â”€ */
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .tbl th{background:var(--g1);border-bottom:2px solid var(--g3);padding:8px 14px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.055em;color:var(--g5);text-align:left;white-space:nowrap}
@@ -166,7 +166,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .tr{text-align:right}
 .tc{text-align:center}
 
-/* ── Chips ── */
+/* â”€â”€ Chips â”€â”€ */
 .chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:.67rem;font-weight:700;white-space:nowrap;letter-spacing:.01em}
 .chip-blue  {background:var(--accent-lt);color:var(--accent)}
 .chip-navy  {background:var(--navy-lt);  color:var(--navy)  }
@@ -177,7 +177,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .chip-gray  {background:var(--g2);color:var(--g6);border:1px solid var(--g4)}
 .chip-teal  {background:var(--teal-lt);  color:var(--teal)  }
 
-/* ── Modal ── */
+/* â”€â”€ Modal â”€â”€ */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(6,15,30,.42);z-index:500;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.open{display:flex}
 .modal{background:#fff;border-radius:var(--rxl);box-shadow:var(--sh-lg);width:100%;max-width:500px;max-height:92vh;overflow-y:auto;animation:mIn .18s ease}
@@ -190,29 +190,29 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .modal-foot{padding:12px 18px;border-top:1px solid var(--g3);display:flex;justify-content:flex-end;gap:8px}
 @keyframes mIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* ── Search ── */
+/* â”€â”€ Search â”€â”€ */
 .search-bar{display:flex;align-items:center;gap:6px;background:var(--g1);border:1.5px solid var(--g4);border-radius:9999px;padding:6px 12px;flex:1;min-width:0;max-width:340px;transition:border-color var(--t)}
 .search-bar:focus-within{border-color:var(--navy);background:#fff}
 .search-bar input{background:none;border:none;outline:none;font-size:.82rem;flex:1;color:var(--g9)}
 .search-bar input::placeholder{color:var(--g5)}
 
-/* ── Pager ── */
+/* â”€â”€ Pager â”€â”€ */
 .pager{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:12px 16px}
 .pager a,.pager span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border-radius:5px;font-size:.76rem;font-weight:600;border:1px solid var(--g3);background:#fff;color:var(--g6);transition:all var(--t)}
 .pager a:hover{border-color:var(--navy);color:var(--navy);text-decoration:none;background:var(--navy-lt)}
 .pager .on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .pager .off{opacity:.35;pointer-events:none}
 
-/* ── Bar chart ── */
+/* â”€â”€ Bar chart â”€â”€ */
 .bar-chart{display:flex;align-items:flex-end;gap:4px;width:100%}
 .bar-lbls{display:flex;margin-top:4px}
 .bar-lbl{flex:1;text-align:center;font-size:.6rem;color:var(--g5);overflow:hidden}
 
-/* ── Progress ── */
+/* â”€â”€ Progress â”€â”€ */
 .prog{background:var(--g3);border-radius:9999px;height:4px;overflow:hidden}
 .prog-bar{height:100%;border-radius:9999px;background:var(--navy);transition:width .5s ease}
 
-/* ── Cart ── */
+/* â”€â”€ Cart â”€â”€ */
 .cart-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--g3);transition:background var(--t)}
 .cart-row:last-child{border:none}
 .cart-row:hover{background:var(--g1)}
@@ -222,7 +222,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .cart-tot-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.85rem}
 .cart-tot-row.grand{font-weight:700;font-size:.92rem;color:var(--navy);border-top:1px solid var(--g3);padding-top:8px;margin-top:5px}
 
-/* ── Invoice ── */
+/* â”€â”€ Invoice â”€â”€ */
 .inv-wrap{max-width:680px;margin:0 auto}
 .inv-hdr{background:var(--navy);color:#fff;padding:26px 28px;border-radius:var(--rxl) var(--rxl) 0 0}
 .inv-hdr h1{font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
@@ -248,7 +248,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .auth-h2{font-size:1rem;font-weight:700;color:var(--g9);margin-bottom:4px}
 .auth-sub{font-size:.77rem;color:var(--g5);margin-bottom:18px}
 
-/* FIXED divider — text has white bg so lines don't bleed through */
+/* FIXED divider â€” text has white bg so lines don't bleed through */
 .auth-divider{
   display:flex;
   align-items:center;
@@ -267,7 +267,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 
 .auth-footer{text-align:center;margin-top:16px;font-size:.72rem;color:var(--g5)}
 
-/* ── Setup wizard ── */
+/* â”€â”€ Setup wizard â”€â”€ */
 .setup-wrap{min-height:100vh;background:var(--g1);display:flex;align-items:center;justify-content:center;padding:20px}
 .setup-card{background:#fff;border-radius:var(--rxl);box-shadow:var(--sh-md);width:100%;max-width:620px;overflow:hidden}
 .setup-hdr{background:var(--navy);color:#fff;padding:22px 26px}
@@ -279,25 +279,25 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .setup-step.done{color:var(--green)}
 .setup-body{padding:24px}
 
-/* ── Status dots ── */
+/* â”€â”€ Status dots â”€â”€ */
 .status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
 .dot-green{background:var(--green)}.dot-orange{background:var(--orange)}
 .dot-red{background:var(--red)}.dot-blue{background:var(--accent)}
 
-/* ── Pay detail ── */
+/* â”€â”€ Pay detail â”€â”€ */
 .pay-detail{background:var(--g1);border-radius:var(--r);padding:12px;margin-bottom:10px;border:1px solid var(--g3)}
 
-/* ── Empty state ── */
+/* â”€â”€ Empty state â”€â”€ */
 .empty-state{text-align:center;padding:40px 16px;color:var(--g5)}
 .empty-ico{display:block;margin:0 auto 10px;width:36px;height:36px;opacity:.35}
 .empty-state p{font-size:.87rem;margin-bottom:8px;color:var(--g6)}
 
-/* ── Portal badges ── */
+/* â”€â”€ Portal badges â”€â”€ */
 .portal-badge{padding:2px 8px;border-radius:4px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .portal-supplier{background:var(--green-lt);color:var(--green);border:1px solid #bbf7d0}
 .portal-customer{background:var(--pur-lt);color:var(--purple);border:1px solid #d8b4fe}
 
-/* ── Utility ── */
+/* â”€â”€ Utility â”€â”€ */
 .flex{display:flex}.flex-wrap{flex-wrap:wrap}
 .items-center{align-items:center}.items-end{align-items:flex-end}
 .justify-between{justify-content:space-between}.justify-center{justify-content:center}
@@ -314,7 +314,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .no-print{}
 hr.div{border:none;border-top:1px solid var(--g3);margin:14px 0}
 
-/* ── Responsive — tablet ── */
+/* â”€â”€ Responsive â€” tablet â”€â”€ */
 @media(max-width:1024px){
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0);box-shadow:var(--sh-lg)}
@@ -322,7 +322,7 @@ hr.div{border:none;border-top:1px solid var(--g3);margin:14px 0}
   .menu-btn{display:flex}
   .mob-overlay.open{display:block}
 }
-/* ── Responsive — mobile ── */
+/* â”€â”€ Responsive â€” mobile â”€â”€ */
 @media(max-width:768px){
   .stats-row{grid-template-columns:1fr 1fr}
   .dash-grid{grid-template-columns:1fr}
@@ -340,7 +340,7 @@ hr.div{border:none;border-top:1px solid var(--g3);margin:14px 0}
   .card-body{padding:12px}
   .modal-body{padding:14px}
 }
-/* ── Responsive — small phone ── */
+/* â”€â”€ Responsive â€” small phone â”€â”€ */
 @media(max-width:480px){
   .stats-row{grid-template-columns:1fr}
   .page-wrap{padding:10px}
@@ -353,12 +353,12 @@ hr.div{border:none;border-top:1px solid var(--g3);margin:14px 0}
   .bar-lbl{font-size:.53rem}
   .topbar-new{padding:5px 10px;font-size:.73rem}
 }
-/* ── Print ── */
+/* â”€â”€ Print â”€â”€ */
 @media print{
-  /* DEFINITIVE FIX — Strategy: hide all, show only invoice content */
+  /* DEFINITIVE FIX â€” Strategy: hide all, show only invoice content */
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
 
-  /* Kill all height — this is the blank page cause */
+  /* Kill all height â€” this is the blank page cause */
   html{height:auto!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
   body{height:auto!important;min-height:0!important;overflow:hidden!important;background:#fff!important;color:#000!important;font-size:11pt!important;margin:0!important;padding:0!important}
 
@@ -425,7 +425,7 @@ hr.div{border:none;border-top:1px solid var(--g3);margin:14px 0}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--g4);border-radius:9999px}
 
-/* ── Searchable Select Dropdown ─────────────────────────── */
+/* â”€â”€ Searchable Select Dropdown â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .srch-sel-wrap{position:relative;display:block}
 .srch-sel-display{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;background:#fff;border:1.5px solid var(--g4);border-radius:var(--r);padding:7px 10px;font-size:.85rem;min-height:38px;transition:border-color var(--t)}
 .srch-sel-display:hover,.srch-sel-display.open{border-color:var(--navy)}

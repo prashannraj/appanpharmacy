@@ -1,8 +1,8 @@
-<?php
+﻿<?php
 /**
- * DRXStore - Unified User Management
+ * Appan Pharmacy Management System - Unified User Management
  * Manages: Admin/Staff users, Supplier portal users, Patient/Customer accounts
- * Developed by Vineet
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';
@@ -12,14 +12,14 @@ requireAdmin();
 $errors = [];
 $tab = get('tab', 'staff'); // staff | suppliers | patients
 
-/* ══════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    STAFF / ADMIN USERS
-══════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
     $act = post('action');
 
-    // ── Add/Edit staff user ──────────────────
+    // â”€â”€ Add/Edit staff user â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (in_array($act, ['add_staff','edit_staff'])) {
         $id    = postInt('id');
         $name  = post('name');
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Prevent demoting last admin
                 if ($role !== 'admin') {
                     $adminCount = $db->count('users', fn($u) => ($u['role']??'') === 'admin' && ($u['id']??0) != $id && ($u['active']??true));
-                    if ($adminCount < 1) { $errors[] = 'Cannot change role — must have at least one admin.'; goto render; }
+                    if ($adminCount < 1) { $errors[] = 'Cannot change role â€” must have at least one admin.'; goto render; }
                 }
                 $db->update('users', fn($u) => $u['id'] === $id, $d);
                 setFlash('success', 'User updated.');
@@ -62,11 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $d['active'] = 1; $d['created_at'] = date('Y-m-d H:i:s');
                 $db->insert('users', $d);
 
-                // ── Send credentials email to new staff member ──
+                // â”€â”€ Send credentials email to new staff member â”€â”€
                 if (!empty($email) && $pw) {
                     $cfg = $db->findOne('settings', fn($x) => true) ?? [];
                     $loginUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']==='on'?'https':'http').'://'.$_SERVER['HTTP_HOST'].str_replace('index.php','',($_SERVER['SCRIPT_NAME']??'/'));
-                    $subject = storeName() . ' — Your Staff Account Credentials';
+                    $subject = storeName() . ' â€” Your Staff Account Credentials';
                     $body  = "Hello {$name},\n\n";
                     $body .= "Your staff account has been created at " . storeName() . ".\n\n";
                     $body .= "Login Details:\n";
@@ -75,9 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $body .= "  Password : {$pw}\n";
                     $body .= "  Role     : " . ucfirst($role) . "\n\n";
                     $body .= "Please log in and change your password from Settings.\n\n";
-                    $body .= "— " . storeName() . " Admin Team";
+                    $body .= "â€” " . storeName() . " Admin Team";
                     try {
-                        $htmlBody = mailTemplate("Your Staff Account — " . storeName(),
+                        $htmlBody = mailTemplate("Your Staff Account â€” " . storeName(),
                             "<p>Hello <strong>" . htmlspecialchars($name) . "</strong>,</p>" .
                             "<p>Your staff account has been created at <strong>" . storeName() . "</strong>.</p>" .
                             "<table style='border-collapse:collapse;margin:16px 0'>" .
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         );
                         $ok = sendMail($email, $subject, $htmlBody);
                         if ($ok) setFlash('success', "User added. Credentials sent to {$email}.");
-                        else setFlash('success', "User added. (Email could not be sent — check SMTP settings.)");
+                        else setFlash('success', "User added. (Email could not be sent â€” check SMTP settings.)");
                     } catch (Exception $e) {
                         setFlash('success', "User added. (Email not sent: " . $e->getMessage() . ")");
                     }
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tab = 'staff';
     }
 
-    // ── Add/Edit supplier portal user ────────
+    // â”€â”€ Add/Edit supplier portal user â”€â”€â”€â”€â”€â”€â”€â”€
     if (in_array($act, ['add_sup','edit_sup'])) {
         $id      = postInt('id');
         $sup_id  = postInt('supplier_id');
@@ -137,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tab = 'suppliers';
     }
 
-    // ── Edit patient/customer account ────────
+    // â”€â”€ Edit patient/customer account â”€â”€â”€â”€â”€â”€â”€â”€
     if ($act === 'edit_patient') {
         $id    = postInt('id');
         $name  = post('p_name');
@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ── GET actions (SECURITY M4: all destructive GET actions require a CSRF token) ──
+// â”€â”€ GET actions (SECURITY M4: all destructive GET actions require a CSRF token) â”€â”€
 // Toggle staff active
 if (get('action') === 'toggle_staff' && getInt('id')) {
     verifyCsrfGet();
@@ -263,7 +263,7 @@ adminHeader('Users & Accounts', 'users');
 </div>
 
 <?php if($tab === 'staff'): ?>
-<!-- ─── STAFF/ADMIN TAB ─── -->
+<!-- â”€â”€â”€ STAFF/ADMIN TAB â”€â”€â”€ -->
 <div class="card"><div class="card-body p0">
   <div class="table-wrap"><table class="tbl">
     <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Last Login</th><th>Status</th><th style="width:180px"></th></tr></thead>
@@ -271,8 +271,8 @@ adminHeader('Users & Accounts', 'users');
     <?php foreach($staffUsers as $u): $isMe=($u['id']==(int)$_SESSION['admin_id']); $isAdmin=($u['role']??'')==='admin'; ?>
     <tr>
       <td class="fw-600"><?=e($u['name']??'')?><?php if($isMe):?> <span class="chip chip-blue" style="font-size:.6rem">You</span><?php endif;?></td>
-      <td class="mono"><?=e($u['username']??'—')?></td>
-      <td class="text-sm"><?=e($u['email']??'—')?></td>
+      <td class="mono"><?=e($u['username']??'â€”')?></td>
+      <td class="text-sm"><?=e($u['email']??'â€”')?></td>
       <td><span class="chip <?=$isAdmin?'chip-purple':'chip-blue'?>"><?=e($u['role']??'staff')?></span></td>
       <td class="text-sm text-muted"><?=dateTimeF($u['last_login']??'')?></td>
       <td><?=($u['active']??true)?'<span class="chip chip-green">Active</span>':'<span class="chip chip-red">Inactive</span>'?></td>
@@ -292,7 +292,7 @@ adminHeader('Users & Accounts', 'users');
 </div></div>
 
 <?php elseif($tab === 'suppliers'): ?>
-<!-- ─── SUPPLIER PORTALS TAB ─── -->
+<!-- â”€â”€â”€ SUPPLIER PORTALS TAB â”€â”€â”€ -->
 <div class="alert alert-info"><span class="alert-body">These are login accounts for the <strong>Supplier Portal</strong>. Each supplier company can have one portal login. Create a supplier first in <a href="index.php?p=suppliers">Suppliers page</a>, then add their portal login here.</span></div>
 <div class="card"><div class="card-body p0">
   <?php if(empty($supplierUsers)): ?>
@@ -303,9 +303,9 @@ adminHeader('Users & Accounts', 'users');
     <tbody>
     <?php foreach($supplierUsers as $su): ?>
     <tr>
-      <td class="fw-600 mono"><?=e($su['username']??'—')?></td>
+      <td class="fw-600 mono"><?=e($su['username']??'â€”')?></td>
       <td><?=e($supMap[$su['supplier_id']??0] ?? 'Unknown')?></td>
-      <td class="text-sm"><?=e($su['email']??'—')?></td>
+      <td class="text-sm"><?=e($su['email']??'â€”')?></td>
       <td class="text-sm text-muted"><?=dateTimeF($su['last_login']??'')?></td>
       <td><?=($su['active']??true)?'<span class="chip chip-green">Active</span>':'<span class="chip chip-red">Inactive</span>'?></td>
       <td>
@@ -323,7 +323,7 @@ adminHeader('Users & Accounts', 'users');
 </div></div>
 
 <?php elseif($tab === 'patients'): ?>
-<!-- ─── PATIENTS TAB ─── -->
+<!-- â”€â”€â”€ PATIENTS TAB â”€â”€â”€ -->
 <div class="card"><div class="card-body p0">
   <?php if(empty($patients)): ?>
   <div class="empty-state"><p>No patient accounts yet.</p></div>
@@ -334,8 +334,8 @@ adminHeader('Users & Accounts', 'users');
     <?php foreach($patients as $pt): ?>
     <tr>
       <td class="fw-600"><?=e($pt['name']??'')?></td>
-      <td><?=e($pt['phone']??'—')?></td>
-      <td class="text-sm"><?=e($pt['email']??'—')?></td>
+      <td><?=e($pt['phone']??'â€”')?></td>
+      <td class="text-sm"><?=e($pt['email']??'â€”')?></td>
       <td><?=($pt['verified']??false)?'<span class="chip chip-green">Verified</span>':'<span class="chip chip-orange">Pending</span>'?></td>
       <td><?=($pt['active']??true)?'<span class="chip chip-green">Active</span>':'<span class="chip chip-red">Inactive</span>'?></td>
       <td class="text-sm text-muted"><?=dateF($pt['created_at']??'')?></td>
@@ -354,7 +354,7 @@ adminHeader('Users & Accounts', 'users');
 </div></div>
 <?php endif;?>
 
-<!-- ═══ STAFF MODAL ═══ -->
+<!-- â•â•â• STAFF MODAL â•â•â• -->
 <div class="modal-overlay <?=($editStaff||($tab==='staff'&&!empty($errors)))?'open':''?>" id="uModal">
   <div class="modal"><div class="modal-hdr">
     <span class="modal-title"><?=$editStaff?'Edit Staff User':'Add Staff / Admin'?></span>
@@ -390,7 +390,7 @@ adminHeader('Users & Accounts', 'users');
   </form></div>
 </div>
 
-<!-- ═══ SUPPLIER PORTAL MODAL ═══ -->
+<!-- â•â•â• SUPPLIER PORTAL MODAL â•â•â• -->
 <div class="modal-overlay <?=($editSup||($tab==='suppliers'&&!empty($errors)))?'open':''?>" id="supModal">
   <div class="modal"><div class="modal-hdr">
     <span class="modal-title"><?=$editSup?'Edit Supplier Login':'Add Supplier Portal Login'?></span>
@@ -403,7 +403,7 @@ adminHeader('Users & Accounts', 'users');
     <?php foreach($errors as $er):?><div class="alert alert-danger"><span class="alert-body"><?=e($er)?></span></div><?php endforeach;?>
     <div class="form-group"><label class="form-label">Supplier Company <span class="req">*</span></label>
       <select class="form-control" name="supplier_id" required>
-        <option value="">— Select Supplier —</option>
+        <option value="">â€” Select Supplier â€”</option>
         <?php foreach($suppliers as $s):?>
         <option value="<?=$s['id']?>" <?=($editSup['supplier_id']??postInt('supplier_id'))==$s['id']?'selected':''?>><?=e($s['name'])?></option>
         <?php endforeach;?>
@@ -432,7 +432,7 @@ adminHeader('Users & Accounts', 'users');
   </form></div>
 </div>
 
-<!-- ═══ PATIENT EDIT MODAL ═══ -->
+<!-- â•â•â• PATIENT EDIT MODAL â•â•â• -->
 <?php if($editPatient): ?>
 <div class="modal-overlay open" id="ptModal">
   <div class="modal"><div class="modal-hdr">

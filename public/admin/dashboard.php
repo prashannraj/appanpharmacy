@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 /**
- * DRXStore - Admin Dashboard
- * Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System - Admin Dashboard
+ * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT . '/config/app.php';
@@ -103,7 +103,7 @@ adminHeader('Dashboard', 'dashboard');
 <div class="alert alert-warning"><span class="alert-body"><strong><?= count($lowStock) ?> item(s)</strong> below minimum stock level. <a href="index.php?p=batches" style="color:inherit;font-weight:700">Reorder </a></span><button class="alert-close" onclick="this.parentElement.remove()">x</button></div>
 <?php endif; ?>
 
-<!-- Stats — single row, all cards, suppliers separate -->
+<!-- Stats â€” single row, all cards, suppliers separate -->
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px">
   <div class="stat s-green"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-lbl">Net Revenue</div><div class="stat-val"><?=money($totalRev)?></div><div class="stat-note">After <?=count(array_filter($allReturns,fn($r)=>($r['status']??'')==='processed'))?> return(s)</div></div>
   <div class="stat s-red"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/></svg></div><div class="stat-lbl">PO Expenses</div><div class="stat-val"><?=money($totalPOExpense)?></div><div class="stat-note"><?=$db->count('purchase_orders',fn($p)=>($p['status']??'')==='received')?> received POs</div></div>
@@ -122,7 +122,7 @@ adminHeader('Dashboard', 'dashboard');
 
   <!-- Revenue chart -->
   <div class="card">
-    <div class="card-hdr"><div class="card-title">Revenue — Last 7 Days</div><span class="chip chip-blue"><?= money(array_sum($chart7)) ?></span></div>
+    <div class="card-hdr"><div class="card-title">Revenue â€” Last 7 Days</div><span class="chip chip-blue"><?= money(array_sum($chart7)) ?></span></div>
     <div class="card-body">
       <div id="revChart" class="bar-chart" style="height:90px"></div>
       <div class="bar-lbls"><?php foreach($lbls7 as $l): ?><div class="bar-lbl"><?= e($l) ?></div><?php endforeach; ?></div>
@@ -162,7 +162,7 @@ adminHeader('Dashboard', 'dashboard');
       <?php else: foreach(array_slice($alerts,0,6) as $b): $med=$medMap[$b['medicine_id']??0]??null; ?>
         <div class="flex items-center gap-2" style="padding:10px 16px;border-bottom:1px solid var(--g3)">
           <span class="status-dot <?= $b['_t']==='out'?'dot-red':'dot-orange' ?>"></span>
-          <div style="flex:1;min-width:0"><div class="fw-600 truncate" style="font-size:.82rem"><?= e($med['name']??'—') ?></div><div class="text-xs text-muted">Batch <?= e($b['batch_no']??'') ?></div></div>
+          <div style="flex:1;min-width:0"><div class="fw-600 truncate" style="font-size:.82rem"><?= e($med['name']??'â€”') ?></div><div class="text-xs text-muted">Batch <?= e($b['batch_no']??'') ?></div></div>
           <?= $b['_t']==='out' ? '<span class="chip chip-red">Out</span>' : '<span class="chip chip-orange">'.$b['quantity'].'</span>' ?>
         </div>
       <?php endforeach; endif; ?>
@@ -183,7 +183,7 @@ adminHeader('Dashboard', 'dashboard');
       <?php else: foreach(array_slice($allExp,0,6) as $b): $med=$medMap[$b['medicine_id']??0]??null; ?>
         <div class="flex items-center gap-2" style="padding:10px 16px;border-bottom:1px solid var(--g3)">
           <span class="status-dot <?= $b['_exp']?'dot-red':'dot-orange' ?>"></span>
-          <div style="flex:1;min-width:0"><div class="fw-600 truncate" style="font-size:.82rem"><?= e($med['name']??'—') ?></div><div class="text-xs text-muted">Qty: <?= $b['quantity'] ?></div></div>
+          <div style="flex:1;min-width:0"><div class="fw-600 truncate" style="font-size:.82rem"><?= e($med['name']??'â€”') ?></div><div class="text-xs text-muted">Qty: <?= $b['quantity'] ?></div></div>
           <?= expiryChip($b['expiry_date']??'') ?>
         </div>
       <?php endforeach; endif; ?>

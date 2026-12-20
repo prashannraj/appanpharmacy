@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 /**
- * DRXStore - Customers | Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System - Customers | Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 require_once ROOT.'/config/app.php'; require_once ROOT.'/views/layout_admin.php'; requireStaff();
 $errors=[];
@@ -24,9 +24,9 @@ if(get('action')==='resend_verify'&&getInt('id')){
         $db->update('customers',fn($c)=>$c['id']===getInt('id'),['verify_token'=>$tok]);
         $store=storeName(); $vurl=siteUrl('verify',['token'=>$tok]);
         $body=mailWrap("Verify Your Email","<p>Dear {$rc['name']},</p><p>An admin has resent your verification link for <strong>{$store}</strong>.</p><p>Please click the button below to verify your email address:</p><a href='{$vurl}' class='btn'>Verify My Email</a><p>Or copy this link:<br><code>{$vurl}</code></p><p>If you did not register, ignore this email.</p>");
-        sendMail($rc['email'],"Verify Your Email — {$store}",$body);
+        sendMail($rc['email'],"Verify Your Email â€” {$store}",$body);
         setFlash('success','Verification email resent to '.$rc['email'].'.');
-    } else { setFlash('warning','Cannot resend — not found, already verified, or no email.'); }
+    } else { setFlash('warning','Cannot resend â€” not found, already verified, or no email.'); }
     header('Location: index.php?p=customers');exit;
 }
 $custs=$db->table('customers'); usort($custs,fn($a,$b)=>strcasecmp($a['name'],$b['name']));
@@ -39,7 +39,7 @@ adminHeader('Customers','customers');
   <div><div class="page-title"> Customers / Patients</div><div class="page-sub"><?=$db->count('customers')?> registered</div></div>
   <button class="btn btn-primary" onclick="openModal('cModal')">+ Add Customer</button>
 </div>
-<div class="card mb-2"><div class="card-body" style="padding:10px 16px"><form method="GET" class="flex gap-2"><input type="hidden" name="p" value="customers"><div class="search-bar"><input type="text" name="q" id="lsearch" value="<?=e($q)?>" placeholder="Search name, phone…"></div><button type="submit" class="btn btn-primary btn-sm">Search</button><?php if($q):?><a href="index.php?p=customers" class="btn btn-ghost btn-sm">Clear</a><?php endif;?></form></div></div>
+<div class="card mb-2"><div class="card-body" style="padding:10px 16px"><form method="GET" class="flex gap-2"><input type="hidden" name="p" value="customers"><div class="search-bar"><input type="text" name="q" id="lsearch" value="<?=e($q)?>" placeholder="Search name, phoneâ€¦"></div><button type="submit" class="btn btn-primary btn-sm">Search</button><?php if($q):?><a href="index.php?p=customers" class="btn btn-ghost btn-sm">Clear</a><?php endif;?></form></div></div>
 <div class="card"><div class="card-hdr"><div class="card-title">Customer List</div></div><div class="card-body p0">
   <?php if(empty($pag['items'])):?><div class="empty-state"><p>No customers.</p></div><?php else:?>
   <div class="table-wrap"><table class="tbl" id="lsearchTbl">
@@ -54,8 +54,8 @@ adminHeader('Customers','customers');
       <td class="text-muted text-sm"><?=e($c['id'])?></td>
       <td class="fw-600"><?=e($c['name'])?></td>
       <td><?=e($c['phone'])?></td>
-      <td class="text-sm"><?=e($c['email']??'—')?></td>
-      <td class="text-sm text-muted"><?=e($c['dob']??'—')?></td>
+      <td class="text-sm"><?=e($c['email']??'â€”')?></td>
+      <td class="text-sm text-muted"><?=e($c['dob']??'â€”')?></td>
       <td><?php if($verified):?><span class="chip chip-green">Verified</span><?php else:?><span class="chip chip-yellow">Unverified</span><?php endif;?></td>
       <td class="tc"><span class="chip chip-blue"><?=$orders?></span></td>
       <td class="fw-600 text-blue"><?=money($spent)?></td>

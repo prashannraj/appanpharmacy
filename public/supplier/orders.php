@@ -1,6 +1,6 @@
 <?php
 /**
- * DRXStore - Supplier Portal: Purchase Orders
+ * Appan Pharmacy Management System - Supplier Portal: Purchase Orders
  * Status flow: pending -> confirmed -> shipped (admin sets received)
  * Prices editable ONLY when pending. Locked after confirmation.
  */

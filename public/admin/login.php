@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 /**
- * DRXStore - Admin Login
- * Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System - Admin Login
+ * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT . '/config/app.php';
@@ -46,7 +46,7 @@ $cfg = getSettings();
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign In — <?= e($cfg['store_name'] ?? APP_NAME) ?></title>
+<title>Sign In â€” <?= e($cfg['store_name'] ?? APP_NAME) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -88,7 +88,7 @@ $cfg = getSettings();
     <a href="index.php?p=cust_login" class="btn btn-ghost btn-sm">Patient Login</a>
   </div>
 
-  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Vineet</strong></div>
+  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div>
 </div>
 <script src="<?php echo assetUrl('assets/js/app.js'); ?>"></script>

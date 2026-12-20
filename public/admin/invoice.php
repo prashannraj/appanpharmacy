@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Invoice (Legal Format)
- * Developed by Vineet
+ * Appan Pharmacy Management System - Invoice (Legal Format)
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

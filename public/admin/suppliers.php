@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 /**
- * DRXStore - Suppliers | Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System - Suppliers | Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  */
 require_once ROOT.'/config/app.php'; require_once ROOT.'/views/layout_admin.php'; requireAdmin();
 $errors=[];
@@ -35,7 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     if($email){
                         $store=storeName(); $storeEmail=storeEmail();
                         $body=mailWrap("Supplier Account Created","<p>Dear {$name},</p><p>Your supplier portal account has been created for <strong>{$store}</strong>.</p><p><strong>Login URL:</strong> <code>".($_SERVER['HTTP_HOST']??'')."/index.php?p=sup_login</code><br><strong>Username:</strong> <code>{$sup_user}</code><br><strong>Password:</strong> <code>{$sup_pass}</code></p><p>Please change your password after first login.</p><p>Contact us: <a href='mailto:".$storeEmail."'>".$storeEmail."</a></p>");
-                        sendMail($email,"Your Supplier Portal Account — {$store}",$body);
+                        sendMail($email,"Your Supplier Portal Account â€” {$store}",$body);
                     }
                 }
                 setFlash('success','"'.$name.'" added'.($sup_user?' with portal account':'').'.');
@@ -136,11 +136,11 @@ adminHeader('Suppliers','suppliers');
     <tr>
       <td class="text-muted text-sm"><?=e($s['id'])?></td>
       <td><div class="fw-600"><?=e($s['name'])?></div><?php if(!empty($s['address'])):?><div class="text-xs text-muted"><?=e($s['address'])?></div><?php endif;?></td>
-      <td class="text-sm"><?=e($s['contact']??'—')?></td>
+      <td class="text-sm"><?=e($s['contact']??'â€”')?></td>
       <td><?=e($s['phone'])?></td>
-      <td class="text-sm"><?=e($s['email']??'—')?></td>
-      <td><code class="mono"><?=e($s['gst_no']??'—')?></code></td>
-      <td class="text-sm"><?=e($s['dl_no']??'—')?></td>
+      <td class="text-sm"><?=e($s['email']??'â€”')?></td>
+      <td><code class="mono"><?=e($s['gst_no']??'â€”')?></code></td>
+      <td class="text-sm"><?=e($s['dl_no']??'â€”')?></td>
       <td><?=$hasPortal?'<span class="chip chip-green">Active</span>':'<span class="chip chip-gray">None</span>'?></td>
       <td class="tc"><span class="chip chip-blue"><?=$bc?></span></td>
       <td><div class="flex gap-1">
@@ -249,7 +249,7 @@ function toggleReply(id){var el=document.getElementById(id);el.style.display=el.
       <input type="hidden" name="action" value="reply_supplier">
       <input type="hidden" name="reply_supplier_id" id="replySupId" value="">
       <div class="form-group"><label class="form-label">Your Reply</label>
-        <textarea class="form-control" name="reply_message" rows="4" required placeholder="Type your reply to the supplier…"></textarea>
+        <textarea class="form-control" name="reply_message" rows="4" required placeholder="Type your reply to the supplierâ€¦"></textarea>
       </div>
       <div class="alert alert-info"><span class="alert-body">This message will be saved and the supplier will be notified by email if their email is set.</span></div>
     </div>

@@ -1,13 +1,13 @@
-<?php
+﻿<?php
 /**
- * DRXStore - Application Bootstrap
- * Developed by Vineet
+ * Appan Pharmacy Management System - Application Bootstrap
+ * Developed by Appan Technology Pvt. Ltd.
  */
 
-if (!defined('APP_NAME'))    define('APP_NAME',    'DRXStore');
+if (!defined('APP_NAME'))    define('APP_NAME',    'Appan Pharmacy Management System');
 if (!defined('APP_VERSION')) define('APP_VERSION', '3.2.0');
-if (!defined('APP_AUTHOR'))  define('APP_AUTHOR',  'Vineet');
-if (!defined('ADMIN_EMAIL')) define('ADMIN_EMAIL', 'vops@tuta.io');
+if (!defined('APP_AUTHOR'))  define('APP_AUTHOR',  'Appan Technology Pvt. Ltd.');
+if (!defined('ADMIN_EMAIL')) define('ADMIN_EMAIL', 'techappan@gmail.com');
 
 if (!defined('ROOT'))     define('ROOT',     dirname(__DIR__));
 if (!defined('DATA_DIR')) define('DATA_DIR', ROOT . '/data');
@@ -21,7 +21,7 @@ if (!defined('LOCKOUT_MIN'))        define('LOCKOUT_MIN',        15);
 if (!defined('SESSION_TTL'))        define('SESSION_TTL',        7200);
 if (!defined('MIN_PASSWORD_LENGTH')) define('MIN_PASSWORD_LENGTH', 8);
 
-// ── SECURITY (M1): SMTP password encryption key ────────────────────────────
+// â”€â”€ SECURITY (M1): SMTP password encryption key â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Override this with a unique random string in your environment config.
 // Generate one with: php -r "echo base64_encode(random_bytes(32));"
 // Never commit the real key to version control.
@@ -52,11 +52,11 @@ require_once ROOT . '/helpers/Mailer.php';
 require_once ROOT . '/helpers/attribution.php';
 require_once ROOT . '/helpers/nepal_local.php';
 
-// ── Fatal error helper ────────────────────────────────────────────────────
+// â”€â”€ Fatal error helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function _drxFatalError(string $title, string $body, string $hint = ''): never {
     http_response_code(500);
     echo '<!DOCTYPE html><html><head><meta charset="utf-8">
-    <title>' . htmlspecialchars($title) . ' — DRXStore</title>
+    <title>' . htmlspecialchars($title) . ' â€” Appan Pharmacy Management System</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
       *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -84,7 +84,7 @@ function _drxFatalError(string $title, string $body, string $hint = ''): never {
     exit;
 }
 
-// ── Ensure data dir is writable ──────────────────────────────────────────
+// â”€â”€ Ensure data dir is writable â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 if (!is_dir(DATA_DIR)) {
     if (!mkdir(DATA_DIR, 0755, true)) {
         _drxFatalError('Permission Error',
@@ -98,7 +98,7 @@ if (!is_writable(DATA_DIR)) {
         'Run: <code>chmod -R 755 ' . htmlspecialchars(DATA_DIR) . '</code> then reload.');
 }
 
-// ── Load Database ─────────────────────────────────────────────────────────
+// â”€â”€ Load Database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 $dbCfgFile = DATA_DIR . '/db_config.json';
 if (file_exists($dbCfgFile)) {
     $dbCfg = json_decode(file_get_contents($dbCfgFile), true) ?? [];
@@ -107,14 +107,14 @@ if (file_exists($dbCfgFile)) {
             $db = new MySQLDB(
                 $dbCfg['host']     ?? 'localhost',
                 (int)($dbCfg['port']     ?? 3306),
-                $dbCfg['name']     ?? 'drxstore',
+                $dbCfg['name']     ?? 'Appan Pharmacy Management System',
                 $dbCfg['user']     ?? 'root',
                 $dbCfg['password'] ?? ''
             );
         } catch (Exception $ex) {
-            // ── MySQL connection failed ───────────────────────────────────
+            // â”€â”€ MySQL connection failed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             // This can happen after: deleting DB, wrong credentials, server down,
-            // host changed. Show a clear actionable error — NOT a broken redirect.
+            // host changed. Show a clear actionable error â€” NOT a broken redirect.
             $msg = $ex->getMessage();
             $isNotFound = stripos($msg, 'Unknown database') !== false
                        || stripos($msg, 'Access denied')    !== false
@@ -126,8 +126,8 @@ if (file_exists($dbCfgFile)) {
                     'Could not connect to MySQL database <strong>' . htmlspecialchars($dbCfg['name'] ?? '') . '</strong>.<br>'
                     . 'Error: <code>' . htmlspecialchars($msg) . '</code>',
                     'Possible causes:<br>'
-                    . '&bull; Database was deleted — recreate it in cPanel/phpMyAdmin with the same name.<br>'
-                    . '&bull; Wrong credentials — check <code>data/db_config.json</code>.<br>'
+                    . '&bull; Database was deleted â€” recreate it in cPanel/phpMyAdmin with the same name.<br>'
+                    . '&bull; Wrong credentials â€” check <code>data/db_config.json</code>.<br>'
                     . '&bull; After recreating the database, <a href="index.php?p=setup" style="color:#1d4ed8">run the setup wizard</a> to restore your tables,'
                     . ' or <strong>restore from your SQL backup</strong> via Settings &rarr; Backup &amp; Restore.'
                 );
@@ -142,7 +142,7 @@ if (file_exists($dbCfgFile)) {
     $db = new JsonDB(DATA_DIR);
 }
 
-// ── Seed dosage categories if missing ────────────────────────────────────
+// â”€â”€ Seed dosage categories if missing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try {
     if ($db->count('categories') === 0) {
         foreach (DOSAGE_FORMS as $f) {
@@ -150,5 +150,5 @@ try {
         }
     }
 } catch (Exception $e) {
-    // Silently ignore — categories seeding is non-critical
+    // Silently ignore â€” categories seeding is non-critical
 }

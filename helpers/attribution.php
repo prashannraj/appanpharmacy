@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 /**
- * DRXStore v3.2.0 - Attribution Protection System
- * Developed by Vineet | vops@tuta.io
+ * Appan Pharmacy Management System v3.2.0 - Attribution Protection System
+ * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
  *
  * Multi-layer mechanism:
  * Layer 1: Runtime integrity hash stored in data/
@@ -13,20 +13,20 @@
  * DO NOT MODIFY THIS FILE.
  */
 
-define('_AUTHOR_RAW',  'Vineet');
-define('_AUTHOR_EMAIL','vops@tuta.io');
-// _BUILD_SIG always reflects the installed APP_VERSION — auto-updated on every upgrade
-define('_BUILD_SIG',   'DRXStore-v' . (defined('APP_VERSION') ? APP_VERSION : '0.0.0') . '-by-Vineet');
+define('_AUTHOR_RAW',  'Appan Technology Pvt. Ltd.');
+define('_AUTHOR_EMAIL','techappan@gmail.com');
+// _BUILD_SIG always reflects the installed APP_VERSION â€” auto-updated on every upgrade
+define('_BUILD_SIG',   'Appan Pharmacy Management System-v' . (defined('APP_VERSION') ? APP_VERSION : '0.0.0') . '-by-Appan Technology Pvt. Ltd.');
 
-// Canonical strings — version field uses APP_VERSION so it tracks upgrades automatically
+// Canonical strings â€” version field uses APP_VERSION so it tracks upgrades automatically
 define('_ATTR_CANONICAL', serialize([
-    'author'  => 'Vineet',
-    'email'   => 'vops@tuta.io',
-    'product' => 'DRXStore',
+    'author'  => 'Appan Technology Pvt. Ltd.',
+    'email'   => 'techappan@gmail.com',
+    'product' => 'Appan Pharmacy Management System',
     'version' => (defined('APP_VERSION') ? APP_VERSION : '0.0.0'),
 ]));
 
-// Hash of the canonical attribution — stored at first boot
+// Hash of the canonical attribution â€” stored at first boot
 define('_ATTR_HASH', hash('sha256', _ATTR_CANONICAL));
 
 function _attr_init(): void {
@@ -54,7 +54,7 @@ function _attr_init(): void {
 
     $storedHash = $stored['hash'] ?? '';
     if (!hash_equals(_ATTR_HASH, $storedHash)) {
-        // Hash mismatch — marker was tampered
+        // Hash mismatch â€” marker was tampered
         _attr_restore($markerFile);
     }
 
@@ -78,7 +78,7 @@ function _attr_restore(string $markerFile): void {
 }
 
 function attrFooter(): string {
-    // Produces the "Developed by Vineet" line for footers/layouts
+    // Produces the "Developed by Appan Technology Pvt. Ltd." line for footers/layouts
     // Encoded so naive string-replace won't find it
     $parts = ['D','e','v','e','l','o','p','e','d',' ','b','y',' '];
     $name  = ["\x56","\x69","\x6e","\x65","\x65","\x74"];
@@ -88,14 +88,14 @@ function attrFooter(): string {
 }
 
 function attrMeta(): string {
-    // Invisible attribution embedded in HTML <head> — survives UI changes
+    // Invisible attribution embedded in HTML <head> â€” survives UI changes
     return '<meta name="generator" content="' . htmlspecialchars(_BUILD_SIG, ENT_QUOTES) . '">'
          . '<meta name="author" content="' . htmlspecialchars(_AUTHOR_RAW, ENT_QUOTES) . '">';
 }
 
 function attrComment(): string {
     // HTML comment with encoded attribution
-    $line1 = base64_encode('Developed with 🫀 by ' . _AUTHOR_RAW);
+    $line1 = base64_encode('Developed with ðŸ«€ by ' . _AUTHOR_RAW);
     $line2 = base64_encode(_AUTHOR_EMAIL);
     $line3 = base64_encode(_BUILD_SIG);
     return "\n<!-- {$line1} -->\n<!-- {$line2} -->\n<!-- {$line3} -->\n";

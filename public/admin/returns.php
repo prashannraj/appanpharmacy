@@ -1,8 +1,8 @@
 <?php
 /**
- * DRXStore - Returns Management
+ * Appan Pharmacy Management System - Returns Management
  * Admin processes returns; customer requests are auto-populated
- * Developed by Vineet
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';

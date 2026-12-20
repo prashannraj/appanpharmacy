@@ -1,7 +1,7 @@
 <?php
 /**
- * DRXStore - Patient Messages & Prescriptions (Admin/Staff)
- * Developed by Vineet
+ * Appan Pharmacy Management System - Patient Messages & Prescriptions (Admin/Staff)
+ * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
 require_once ROOT.'/config/app.php';
