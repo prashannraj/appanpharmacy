@@ -111,6 +111,10 @@ adminHeader('New Sale / POS','sales');
       <div class="form-group"><label class="form-label">Payment Method</label>
         <select class="form-control" name="payment_method" id="payment_method" onchange="togglePayment()">
           <option value="cash">Cash</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="qr_payment">QR Payment</option>
+          <option value="esewa">eSewa</option>
+          <option value="khalti">Khalti by IME</option>
           <option value="upi">UPI</option>
           <option value="cheque">Cheque</option>
           <option value="card">Card</option>

@@ -14,14 +14,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     verifyCsrf(); $act=post('action');
 
     if($act==='general'){
-        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_gst'=>post('store_gst'),'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','&#8377;'); $safe=['&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'&#8377;'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
+        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_pan_vat'=>post('store_pan_vat'),'store_gst'=>post('store_gst'),'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','&#8377;'); $safe=['&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'&#8377;'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
         // Preserve SMTP fields
         // Preserve all general fields (SMTP only updates SMTP)
         foreach(['smtp_host','smtp_port','smtp_user','smtp_pass','smtp_from','smtp_name','smtp_secure'] as $f) {
             if(isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         // Always preserve store fields when saving general
-        foreach(['store_name','store_address','store_phone','store_email','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
+        foreach(['store_name','store_address','store_phone','store_email','store_pan_vat','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
             if(!isset($data[$f]) && isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         if($db->count('settings')>0)$db->update('settings',fn($x)=>true,$data);else $db->insert('settings',$data);
@@ -590,13 +590,13 @@ adminHeader('Settings','settings');
           <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="store_email" value="<?=e($cfg['store_email']??'')?>"><div class="form-hint">Used for store contact &amp; notifications.</div></div>
         </div>
         <div class="form-row-2">
-          <div class="form-group"><label class="form-label">GST Number (GSTIN)</label><input class="form-control" type="text" name="store_gst" value="<?=e($cfg['store_gst']??'')?>" placeholder="15-digit GSTIN"></div>
+          <div class="form-group"><label class="form-label">PAN/VAT Registration Number</label><input class="form-control" type="text" name="store_pan_vat" value="<?=e($cfg['store_pan_vat']??'')?>" placeholder="e.g. ABCDE1234F 123456789012"></div>
         </div>
         <div class="form-row-2">
           <div class="form-group"><label class="form-label">Drug Licence (DL) Number</label><input class="form-control" type="text" name="store_dl" value="<?=e($cfg['store_dl']??'')?>" placeholder="DL No. e.g. MH-XX-12345"><div class="form-hint">Used on all invoices and purchase orders.</div></div>
           <div class="form-group"><label class="form-label">Currency</label>
             <select class="form-control" name="currency">
-              <?php $currOpts=['&#8377;'=>'&#8377; INR — Rupee','$'=>'$ USD — Dollar','&euro;'=>'&euro; EUR — Euro','&pound;'=>'&pound; GBP — Pound']; $curSym=currencySymbol();
+              <?php $currOpts=['&#8377;'=>'&#8377; INR — Rupee','रु.'=>'रु. NPR — Nepalese Rupee','$'=>'$ USD — Dollar','&euro;'=>'&euro; EUR — Euro','&pound;'=>'&pound; GBP — Pound']; $curSym=currencySymbol();
               foreach($currOpts as $sym=>$lbl):?>
               <option value="<?=e($sym)?>" <?=$curSym===$sym?'selected':''?>><?=$lbl?></option>
               <?php endforeach;?>

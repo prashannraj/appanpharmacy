@@ -1,8 +1,8 @@
-﻿# Appan Pharmacy Management System v3.2.0 â€” Complete Pharmacy Management System
+﻿# Appan Pharmacy Management System v1.0.0 â€” Complete Pharmacy Management System
 
 **Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com**
 
-> Version 3.2.0 patches a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`) that allowed an authenticated supplier to tamper with another supplier's PO prices and status. Version 3.1.0 added strip/packing-based stock and sales entry with auto unit calculation, fixed all v3.0.1 display bugs, replaced emoji with SVG icons throughout, and patched an authentication gap in the batch lookup endpoint (`get_batches.php`). Upgrading is strongly recommended.
+> Version 1.0.0 patches a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`) that allowed an authenticated supplier to tamper with another supplier's PO prices and status. Version 3.1.0 added strip/packing-based stock and sales entry with auto unit calculation, fixed all v3.0.1 display bugs, replaced emoji with SVG icons throughout, and patched an authentication gap in the batch lookup endpoint (`get_batches.php`). Upgrading is strongly recommended.
 
 ---
 
@@ -104,7 +104,7 @@ Appan Pharmacy Management System/
 
 ## Security
 
-Appan Pharmacy Management System follows strict security guidelines. Version **3.0.0** resolved 19 security issues across critical, high, medium, and low severity tiers, **v3.1.0** resolved an unauthenticated inventory enumeration issue (`CWE-306` / `CWE-200`) on `get_batches.php` by enforcing `requireStaff()`, and **v3.2.0** resolves a broken access control / IDOR issue (`CWE-639`) that let a supplier tamper with another supplier's purchase order prices and status. Refer to [SECURITY.md](SECURITY.md) for vulnerability disclosure policies and [CHANGELOG.md](CHANGELOG.md) for complete patch details.
+Appan Pharmacy Management System follows strict security guidelines. Version **3.0.0** resolved 19 security issues across critical, high, medium, and low severity tiers, **v3.1.0** resolved an unauthenticated inventory enumeration issue (`CWE-306` / `CWE-200`) on `get_batches.php` by enforcing `requireStaff()`, and **v1.0.0** resolves a broken access control / IDOR issue (`CWE-639`) that let a supplier tamper with another supplier's purchase order prices and status. Refer to [SECURITY.md](SECURITY.md) for vulnerability disclosure policies and [CHANGELOG.md](CHANGELOG.md) for complete patch details.
 
 Key protections built into Appan Pharmacy Management System:
 
@@ -130,4 +130,4 @@ If you have questions, need assistance with installation, or want to suggest new
 
 ---
 
-*Appan Pharmacy Management System v3.2.0 â€” Built with care by Appan Technology Pvt. Ltd.*
+*Appan Pharmacy Management System v1.0.0 â€” Built with care by Appan Technology Pvt. Ltd.*
