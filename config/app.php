@@ -43,13 +43,14 @@ if (!defined('STAFF_ALLOWED_PAGES')) define('STAFF_ALLOWED_PAGES', [
 
 ini_set('display_errors', 0);   // Never expose raw errors to browser
 error_reporting(E_ALL);
-date_default_timezone_set('Asia/Kolkata');
+date_default_timezone_set('Asia/Kathmandu');
 
 require_once ROOT . '/helpers/JsonDB.php';
 require_once ROOT . '/helpers/MySQLDB.php';
 require_once ROOT . '/helpers/functions.php';
 require_once ROOT . '/helpers/Mailer.php';
 require_once ROOT . '/helpers/attribution.php';
+require_once ROOT . '/helpers/nepal_local.php';
 
 // ── Fatal error helper ────────────────────────────────────────────────────
 function _drxFatalError(string $title, string $body, string $hint = ''): never {
