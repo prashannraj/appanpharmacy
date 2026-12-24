@@ -66,11 +66,6 @@ if ($p === 'logout') {
 $routes = [
     'setup'       => 'setup/wizard',
     'login'       => 'admin/login',
-    'sup_login'   => 'supplier/login',
-    'cust_login'  => 'customer/login',
-    'cust_reg'      => 'customer/register',
-    'verify'        => 'customer/verify',
-    'resend_verify' => 'customer/resend_verify',
     // Admin
     'dashboard'   => 'admin/dashboard',
     'medicines'   => 'admin/medicines',
@@ -100,28 +95,30 @@ $routes = [
     'cart_setcust'=> 'admin/cart_setcust',
     'finalize'    => 'admin/finalize_sale',
     'get_batches' => 'admin/get_batches',
-    // Supplier portal
-    'sup_dash'    => 'supplier/dashboard',
-    'sup_orders'  => 'supplier/orders',
-    'sup_profile' => 'supplier/profile',
-    'sup_contact' => 'supplier/contact',
-    // Customer portal
-    'cust_dash'   => 'customer/dashboard',
-    'cust_orders' => 'customer/orders',
-    'cust_return' => 'customer/return_request',
-    'cust_profile'  => 'customer/profile',
-    'cust_messages' => 'customer/messages',
     // API
     'smtp_test'         => 'admin/smtp_test',
     'serve_file'        => 'admin/serve_file',
     'patient_messages'  => 'admin/patient_messages',
+    // Payment Gateway Routes
+    'pay_esewa_init'    => 'admin/pay_esewa_init',
+    'pay_esewa_callback'=> 'admin/pay_esewa_callback',
+    'pay_khalti_init'   => 'admin/pay_khalti_init',
+    'pay_khalti_callback'=> 'admin/pay_khalti_callback',
+    'pay_fonepay_callback'=> 'admin/pay_fonepay_callback',
 ];
 
 // Default routing
 if ($p === '') {
-    if (!empty($_SESSION['admin_id']))     { header('Location: index.php?p=dashboard'); ob_end_flush(); exit; }
-    if (!empty($_SESSION['supplier_id'])) { header('Location: index.php?p=sup_dash');  ob_end_flush(); exit; }
-    if (!empty($_SESSION['cust_id']))     { header('Location: index.php?p=cust_dash'); ob_end_flush(); exit; }
+    // Clear obsolete supplier/customer portal sessions - they are no longer supported
+    if (!empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id'])) {
+        unset($_SESSION['supplier_id'], $_SESSION['supplier_company']);
+        unset($_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']);
+    }
+    if (!empty($_SESSION['admin_id'])) {
+        header('Location: index.php?p=dashboard');
+        ob_end_flush();
+        exit;
+    }
     header('Location: index.php?p=login');
     ob_end_flush();
     exit;

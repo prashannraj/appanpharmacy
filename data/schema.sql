@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS `settings` (
   `smtp_secure` VARCHAR(10) DEFAULT 'tls',
   `setup_done` TINYINT(1) DEFAULT 0,
   `storage` VARCHAR(20) DEFAULT 'json',
+  `payment_methods` JSON,
   `updated_at` DATETIME,
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -149,7 +150,7 @@ CREATE TABLE IF NOT EXISTS `customers` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Sales â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+-- â”€â”€ Sales â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE TABLE IF NOT EXISTS `sales` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `customer_id` INT,
@@ -164,6 +165,12 @@ CREATE TABLE IF NOT EXISTS `sales` (
   `cheque_no` VARCHAR(100),
   `cheque_bank` VARCHAR(100),
   `cheque_date` DATE,
+  `transfer_ref` VARCHAR(100),
+  `card_ref` VARCHAR(100),
+  `credit_terms` TEXT,
+  `fonepay_tid` VARCHAR(100),
+  `esewa_tid` VARCHAR(100),
+  `khalti_tid` VARCHAR(100),
   `created_by` INT,
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

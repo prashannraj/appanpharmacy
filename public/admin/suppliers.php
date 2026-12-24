@@ -34,11 +34,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     ]);
                     if($email){
                         $store=storeName(); $storeEmail=storeEmail();
-                        $body=mailWrap("Supplier Account Created","<p>Dear {$name},</p><p>Your supplier portal account has been created for <strong>{$store}</strong>.</p><p><strong>Login URL:</strong> <code>".($_SERVER['HTTP_HOST']??'')."/index.php?p=sup_login</code><br><strong>Username:</strong> <code>{$sup_user}</code><br><strong>Password:</strong> <code>{$sup_pass}</code></p><p>Please change your password after first login.</p><p>Contact us: <a href='mailto:".$storeEmail."'>".$storeEmail."</a></p>");
-                        sendMail($email,"Your Supplier Portal Account â€” {$store}",$body);
+                        $body=mailWrap("Supplier Account Created","<p>Dear {$name},</p><p>A supplier account has been created for <strong>{$store}</strong>.</p><p>Your account details are recorded in our system. Our purchasing team will contact you directly for purchase orders and communications.</p><p>Contact us: <a href='mailto:".$storeEmail."'>".$storeEmail."</a></p>");
+                        sendMail($email,"Supplier Account Created â€” {$store}",$body);
                     }
                 }
-                setFlash('success','"'.$name.'" added'.($sup_user?' with portal account':'').'.');
+                setFlash('success','"'.$name.'" added successfully.');
             }
             header('Location: index.php?p=suppliers');exit;
         }

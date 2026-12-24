@@ -37,7 +37,7 @@ if (!defined('STAFF_ALLOWED_PAGES')) define('STAFF_ALLOWED_PAGES', [
     'dashboard','medicines','batches','sales','sales_hist',
     'customers','invoice','view_inv','cart_add','cart_remove',
     'cart_clear','cart_setcust','finalize','get_batches',
-    'expiry','returns','patient_messages','cust_messages',
+    'expiry','returns','patient_messages',
     'purchase','view_po','import_med',
 ]);
 

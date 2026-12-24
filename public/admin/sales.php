@@ -110,26 +110,47 @@ adminHeader('New Sale / POS','sales');
       <div class="form-section">Payment Method</div>
       <div class="form-group"><label class="form-label">Payment Method</label>
         <select class="form-control" name="payment_method" id="payment_method" onchange="togglePayment()">
-          <option value="cash">Cash</option>
-          <option value="bank_transfer">Bank Transfer</option>
-          <option value="qr_payment">QR Payment</option>
-          <option value="esewa">eSewa</option>
-          <option value="khalti">Khalti by IME</option>
-          <option value="upi">UPI</option>
-          <option value="cheque">Cheque</option>
-          <option value="card">Card</option>
-          <option value="credit">Credit (Pay Later)</option>
+          <?php
+          $pmCfg = json_decode($cfg['payment_methods'] ?? '[]', true);
+          if (is_array($pmCfg)) {
+              foreach ($pmCfg as $pm) {
+                  if (!empty($pm['enabled'])) {
+                      $displayName = $pm['display_name'] ?? $pm['name'] ?? $pm['id'];
+                      echo '<option value="' . e($pm['id']) . '">' . e($displayName) . '</option>';
+                  }
+              }
+          }
+          // Fallback if no payment methods configured
+          if (!is_array($pmCfg) || empty($pmCfg)) {
+              echo '<option value="cash">Cash</option>';
+          }
+          ?>
         </select>
       </div>
-      <div id="pay_upi" class="pay-detail" style="display:none">
-        <div class="form-group"><label class="form-label">UPI Reference Number</label><input class="form-control" type="text" name="upi_ref" placeholder="UPI transaction ID"></div>
+      <div id="pay_bank_transfer" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">Transfer Reference</label><input class="form-control" type="text" name="transfer_ref" placeholder="Transaction reference number"></div>
       </div>
-      <div id="pay_cheque" class="pay-detail" style="display:none">
+      <div id="pay_bank_cheque" class="pay-detail" style="display:none">
         <div class="form-row-2">
           <div class="form-group"><label class="form-label">Cheque Number</label><input class="form-control" type="text" name="cheque_no" placeholder="Cheque No."></div>
           <div class="form-group"><label class="form-label">Bank Name</label><input class="form-control" type="text" name="cheque_bank" placeholder="Bank"></div>
         </div>
         <div class="form-group"><label class="form-label">Cheque Date</label><input class="form-control" type="date" name="cheque_date"></div>
+      </div>
+      <div id="pay_card_pos" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">Card Terminal Reference</label><input class="form-control" type="text" name="card_ref" placeholder="Card terminal transaction reference"></div>
+      </div>
+      <div id="pay_credit" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">Credit Terms</label><textarea class="form-control" name="credit_terms" rows="2" placeholder="Payment terms, due date, etc."></textarea></div>
+      </div>
+      <div id="pay_fonepay" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">Fonepay Transaction ID</label><input class="form-control" type="text" name="fonepay_tid" placeholder="Fonepay transaction ID"></div>
+      </div>
+      <div id="pay_esewa" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">eSewa Transaction ID</label><input class="form-control" type="text" name="esewa_tid" placeholder="eSewa transaction ID"></div>
+      </div>
+      <div id="pay_khalti" class="pay-detail" style="display:none">
+        <div class="form-group"><label class="form-label">Khalti Transaction ID</label><input class="form-control" type="text" name="khalti_tid" placeholder="Khalti transaction ID (pidx)"></div>
       </div>
       <button type="submit" class="btn btn-success w-full">Add to Cart</button>
     </form>
