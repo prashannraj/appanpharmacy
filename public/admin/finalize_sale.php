@@ -1,7 +1,7 @@
 <?php
 /**
  * Appan Pharmacy Management System - Finalize Sale
- * Uses per-medicine GST rate. Default 18% if not set.
+ * Applies Nepal VAT classification for registered stores.
  * Developed by Appan Technology Pvt. Ltd.
  */
 if (!defined('ROOT')) define('ROOT', dirname(dirname(dirname(__FILE__))));
@@ -25,44 +25,23 @@ foreach ($cart as $item) {
     if (($b['quantity'] ?? 0) < $item['qty']) { setFlash('danger', 'Insufficient stock for ' . $item['name']); header('Location: index.php?p=sales'); exit; }
 }
 
-// Calculate totals — MRP and price are GST-INCLUSIVE (as per Indian law)
-// Back-calculate: base = price_incl / (1 + gst_rate)  |  gst = price_incl - base
-$sub    = 0;
-$gstAmt = 0;
-foreach ($cart as &$item) {
-    $med      = $db->findOne('medicines', fn($m) => (int)$m['id'] === (int)$item['medicine_id']);
-    $gstPct   = (float)($med['gst_percent'] ?? 18);
-    $inclAmt  = (float)$item['price']; // MRP × qty (inclusive of GST)
-    $baseAmt  = round($inclAmt / (1 + $gstPct / 100), 2); // taxable value
-    $itemGst  = round($inclAmt - $baseAmt, 2);             // GST component
-    $sub    += $baseAmt;
-    $gstAmt += $itemGst;
-    $item['gst_pct'] = $gstPct;
-    $item['gst_amt'] = $itemGst;
-}
-unset($item);
-$sub    = round($sub, 2);   // total taxable (excl. GST)
-$gstAmt = round($gstAmt, 2);
+// Preserve MRP based customer total. VAT is a component of MRP for registered stores.
+$inclTotal = 0; foreach ($cart as $ci) $inclTotal += (float)$ci['price'];
+$inclTotal = round($inclTotal, 2);
 
 // Discount
 $discAmt = (float)post('discount_amt', 0);
 $discId  = postInt('discount_id') ?: null;
 // Also handle custom percentage discount
 $discPct = (float)post('discount_pct', 0);
-// grand_total = sum of all inclusive prices - discount
-// (sub + gstAmt = sum of all inclusive prices, same as summing item['price'])
-$inclTotal = 0; foreach ($cart as $ci) $inclTotal += (float)$ci['price'];
-$inclTotal = round($inclTotal, 2);
-if ($discPct > 0 && !$discId) {
-    // Apply discount on inclusive total (what the customer actually pays)
-    $discAmt = round($inclTotal * ($discPct / 100), 2);
-}
-// SECURITY (L1): Cap discount to the actual cart total. A discount cannot exceed
-// 100% of the cart value — this prevents staff from setting arbitrary discounts
-// that result in zero or negative sale totals.
+$discPct = max(0, min(100, $discPct));
+if ($discPct > 0 && !$discId) $discAmt = round($inclTotal * ($discPct / 100), 2);
 $discAmt = max(0, min($discAmt, $inclTotal));
 $discPct = $inclTotal > 0 ? round(($discAmt / $inclTotal) * 100, 2) : 0;
-$grand   = max(0, round($inclTotal - $discAmt, 2));
+$grand = max(0, round($inclTotal - $discAmt, 2));
+$medicineMap=[]; foreach($db->table('medicines') as $medRow) $medicineMap[$medRow['id']]=$medRow;
+$taxBreakdown=saleVatBreakdown($cart,$medicineMap,vatRegistered(getSettings()),$discAmt);
+$sub=$taxBreakdown['subtotal']; $vatAmt=$taxBreakdown['vat']; $cart=$taxBreakdown['lines'];
 
 $custId    = $_SESSION['cart_cust'] ?? null;
 $pmeth     = post('payment_method', $cart[0]['payment_method'] ?? 'cash');
@@ -93,7 +72,8 @@ $saleId = $db->insert('sales', [
     'customer_id'     => $custId,
     'sale_date'       => $today,
     'total_amount'    => $sub,
-    'gst_amount'      => $gstAmt,
+    'gst_amount'      => $vatAmt,
+    'vat_amount'      => $vatAmt,
     'discount_amount' => $discAmt,
     'discount_id'     => $discId,
     'grand_total'     => $grand,
@@ -121,6 +101,10 @@ foreach ($cart as $item) {
         'quantity'    => $item['qty'],
         'mrp'         => $item['mrp'],
         'price'       => $item['price'],
+        'vat_classification' => $item['vat_classification'],
+        'vat_rate' => $item['vat_rate'],
+        'vat_amount' => $item['vat_amount'],
+        'vat_base' => $item['vat_base'],
     ]);
     $batch = $db->findOne('batches', fn($b) => (int)$b['id'] === (int)$item['batch_id']);
     if ($batch) {
@@ -165,7 +149,7 @@ if ($custId) {
         $store    = storeName();
         $itemRows = '';
         foreach ($cart as $ci) {
-            $itemRows .= "<tr><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed'>" . e($ci['name']) . "</td><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed;text-align:center'>" . $ci['qty'] . "</td><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed;text-align:right'>" . money($ci['price']) . "</td></tr>";
+            $itemRows .= "<tr><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed'>" . e($ci['name']) . "</td><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed;text-align:center'>" . $ci['qty'] . "</td><td style='padding:6px 10px;border-bottom:1px solid #e4e7ed;text-align:right'>" . money((float)($ci['vat_base']??0)+(float)($ci['vat_amount']??0)) . "</td></tr>";
         }
         $body = mailTemplate("Purchase Receipt", "
             <p>Dear <strong>" . e($cust['name']) . "</strong>,</p>
@@ -174,7 +158,7 @@ if ($custId) {
               <thead><tr style='background:#f1f3f6'><th style='padding:6px 10px;text-align:left'>Medicine</th><th style='padding:6px 10px'>Qty</th><th style='padding:6px 10px;text-align:right'>Amount</th></tr></thead>
               <tbody>{$itemRows}</tbody>
             </table>
-            <p>Subtotal: <strong>" . money($sub) . "</strong><br>GST: <strong>" . money($gstAmt) . "</strong>" . ($discAmt > 0 ? "<br>Discount: <strong>-" . money($discAmt) . "</strong>" : "") . "<br><strong style='font-size:15px'>Grand Total: " . money($grand) . "</strong></p>
+            <p>Subtotal: <strong>" . money($sub) . "</strong><br>" . ($vatAmt > 0 ? "VAT Amount: <strong>" . money($vatAmt) . "</strong>" : "") . "" . ($discAmt > 0 ? "<br>Discount applied: <strong>" . money($discAmt) . "</strong>" : "") . "<br><strong style='font-size:15px'>Grand Total: " . money($grand) . "</strong></p>
             <p>Invoice: <strong>" . invNo($saleId) . "</strong> | Payment: " . ucfirst($pmeth) . "</p>
             <p>Visit us again soon!</p>");
         sendMail($cust['email'], "Purchase Receipt — " . invNo($saleId) . " | {$store}", $body);
@@ -192,7 +176,7 @@ $_SESSION['last_invoice'] = [
     'sale_id'     => $saleId,
     'cart'        => $cart,
     'sub'         => $sub,
-    'gst'         => $gstAmt,
+    'vat'         => $vatAmt,
     'disc'        => $discAmt,
     'disc_name'   => $discName,
     'disc_pct'    => $discPct,

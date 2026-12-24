@@ -41,9 +41,11 @@ class MySQLDB {
                 'store_address'=> 'TEXT',
                 'store_phone'  => 'VARCHAR(50)',
                 'store_email'  => 'VARCHAR(255)',
+                'store_pan_vat' => 'VARCHAR(50)',
                 'store_gst'    => 'VARCHAR(50)',
+                'vat_registration_status' => "VARCHAR(20) DEFAULT 'pan_only'",
                 'store_dl'     => 'VARCHAR(50)',
-                'currency'     => 'VARCHAR(20) DEFAULT "&#8377;"',
+                'currency'     => 'VARCHAR(20) DEFAULT "NPR"',
                 'low_qty'      => 'INT DEFAULT 10',
                 'expiry_days'  => 'INT DEFAULT 90',
                 'smtp_host'    => 'VARCHAR(255)',
@@ -80,7 +82,8 @@ class MySQLDB {
                 'category'       => 'VARCHAR(100)',
                 'custom_category'=> 'VARCHAR(100)',
                 'hsn_code'       => 'VARCHAR(50)',
-                'gst_percent'    => 'DECIMAL(5,2) DEFAULT 12',
+                'gst_percent'    => 'DECIMAL(5,2) DEFAULT NULL',
+                'vat_classification' => "VARCHAR(30) DEFAULT 'unclassified'",
                 'description'    => 'TEXT',
                 'rack_location'  => 'VARCHAR(100)',
                 'updated_at'     => 'DATETIME',
@@ -155,6 +158,7 @@ class MySQLDB {
                 'sale_date'       => 'DATE',
                 'total_amount'    => 'DECIMAL(12,2)',
                 'gst_amount'      => 'DECIMAL(12,2)',
+                'vat_amount'      => 'DECIMAL(12,2) DEFAULT NULL',
                 'discount_amount' => 'DECIMAL(12,2)',
                 'discount_id'     => 'INT',
                 'grand_total'     => 'DECIMAL(12,2)',
@@ -180,6 +184,10 @@ class MySQLDB {
                 'quantity'    => 'INT',
                 'mrp'         => 'DECIMAL(10,4)',
                 'price'       => 'DECIMAL(12,2)',
+                'vat_classification' => 'VARCHAR(30) DEFAULT NULL',
+                'vat_rate'    => 'DECIMAL(5,2) DEFAULT NULL',
+                'vat_amount'  => 'DECIMAL(12,2) DEFAULT NULL',
+                'vat_base'    => 'DECIMAL(12,2) DEFAULT NULL',
             ],
             'purchase_orders' => [
                 'id'          => 'INT AUTO_INCREMENT PRIMARY KEY',
@@ -331,7 +339,7 @@ class MySQLDB {
             }
         }
 
-        // â”€â”€ Add performance indexes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        //  Add performance indexes
         foreach (self::indexDefinitions() as $tbl => $indexes) {
             // Check if table exists first
             $exists = $this->pdo->query("SHOW TABLES LIKE '{$tbl}'")->fetch();
@@ -345,12 +353,12 @@ class MySQLDB {
             foreach ($indexes as $idxName => $cols) {
                 if (!in_array($idxName, $existingIdx)) {
                     try { $this->pdo->exec("CREATE INDEX `{$idxName}` ON `{$tbl}` {$cols}"); }
-                    catch (Exception $e) {} // Already exists or unsupported â€” ignore
+                    catch (Exception $e) {} // Already exists or unsupported ? ignore
                 }
             }
         }
 
-        // â”€â”€ v3.1.0 migration: upgrade mrp column precision â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        //  v3.1.0 migration: upgrade mrp column precision
         // DECIMAL(10,2) cannot store 4-decimal per-unit MRP; upgrade to DECIMAL(10,4).
         // Applied to batches, sales_items, and po_items.
         foreach (['batches', 'sales_items', 'po_items'] as $_mrpTbl) {
@@ -362,11 +370,14 @@ class MySQLDB {
             } catch (Exception $e) {}
         }
 
-        // â”€â”€ v3.1.1 migration: upgrade purchase_price column precision â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Keep existing legacy percentages intact while removing the old default.
+        try { $this->pdo->exec("ALTER TABLE `medicines` MODIFY COLUMN `gst_percent` DECIMAL(5,2) NULL DEFAULT NULL"); } catch (Exception $e) {}
+
+        //  v3.1.1 migration: upgrade purchase_price column precision
         // DECIMAL(10,2) loses sub-unit precision when storing per-unit cost of
-        // strip-based medicines (e.g. â‚¹120/strip Ã· 10 = â‚¹12.0000/unit is fine,
-        // but â‚¹55/strip Ã· 10 = â‚¹5.5000 rounds to â‚¹5.50 â€” not harmful, but
-        // â‚¹37/strip Ã· 7 = â‚¹5.2857 would be truncated). Upgrade to DECIMAL(10,4).
+        // strip-based medicines (e.g. ?120/strip / 10 = ?12.0000/unit is fine,
+        // but ?55/strip / 10 = ?5.5000 rounds to ?5.50 - not harmful, but
+        // ?37/strip / 7 = ?5.2857 would be truncated). Upgrade to DECIMAL(10,4).
         try {
             $ppCol = $this->pdo->query("SHOW COLUMNS FROM `batches` LIKE 'purchase_price'")->fetch(PDO::FETCH_ASSOC);
             if ($ppCol && preg_match('/decimal\(10,2\)/i', $ppCol['Type'] ?? '')) {
@@ -374,12 +385,12 @@ class MySQLDB {
             }
         } catch (Exception $e) {}
 
-        // â”€â”€ Self-heal corrupted currency â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        //  Self-heal corrupted currency
         try {
             $row = $this->pdo->query("SELECT currency FROM `settings` LIMIT 1")->fetch(PDO::FETCH_ASSOC);
             if ($row) {
                 $cur = $row['currency'] ?? '';
-                $needsFix = ($cur === '' || $cur === '?' || $cur === '??' || $cur === '???'
+                $needsFix = ($cur === '' || $cur === '?' || $cur === '??' || $cur === '?'
                           || (strpos($cur, '?') !== false && strpos($cur, '&#') === false));
                 if ($needsFix) {
                     $this->pdo->exec("UPDATE `settings` SET `currency` = '&#8377;' WHERE `currency` NOT LIKE '%&%'");
@@ -388,7 +399,7 @@ class MySQLDB {
         } catch (Exception $e) {}
     }
 
-    // â”€â”€ CRUD: All operations use SQL directly â€” no full table loads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    //  CRUD: All operations use SQL directly - no full table loads
 
     public function table(string $t): array {
         try { return $this->pdo->query("SELECT * FROM `{$t}`")->fetchAll(); }
@@ -406,7 +417,7 @@ class MySQLDB {
         return (int)$this->pdo->lastInsertId();
     }
 
-    /** Update directly via SQL â€” no full table scan */
+    /** Update directly via SQL - no full table scan */
     public function update(string $t, callable $w, array $p): int {
         unset($p['id']);
         $p = $this->sanitize($p);
@@ -437,7 +448,7 @@ class MySQLDB {
         return $n;
     }
 
-    /** Update by ID directly â€” fastest path, bypasses callable */
+    /** Update by ID directly - fastest path, bypasses callable */
     public function updateById(string $t, int $id, array $p): int {
         unset($p['id']);
         $p = $this->sanitize($p);
@@ -448,7 +459,7 @@ class MySQLDB {
         return $stmt->rowCount();
     }
 
-    /** Delete by ID directly â€” fastest path */
+    /** Delete by ID directly - fastest path */
     public function deleteById(string $t, int $id): int {
         return $this->pdo->prepare("DELETE FROM `{$t}` WHERE id=?")->execute([$id]) ? 1 : 0;
     }
@@ -474,7 +485,7 @@ class MySQLDB {
         return null;
     }
 
-    /** Fast SQL COUNT â€” no PHP loop */
+    /** Fast SQL COUNT - no PHP loop */
     public function count(string $t, ?callable $w = null): int {
         if ($w === null) {
             try { return (int)$this->pdo->query("SELECT COUNT(*) FROM `{$t}`")->fetchColumn(); }
@@ -483,7 +494,7 @@ class MySQLDB {
         return count($this->find($t, $w));
     }
 
-    /** Fast SQL SUM â€” no PHP loop */
+    /** Fast SQL SUM - no PHP loop */
     public function sum(string $t, string $f, ?callable $w = null): float {
         if ($w === null) {
             try { return (float)($this->pdo->query("SELECT COALESCE(SUM(`{$f}`),0) FROM `{$t}`")->fetchColumn() ?? 0); }

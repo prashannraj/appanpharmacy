@@ -11,12 +11,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $id=postInt('id');
 
     if(in_array($act,['add','edit'],true)){
-        $name=post('name'); $contact=post('contact'); $phone=post('phone'); $email=post('email'); $addr=post('address'); $gst=post('gst_no'); $dl=post('dl_no');
+        $name=post('name'); $contact=post('contact'); $phone=post('phone'); $email=post('email'); $addr=post('address'); $vatRegNo=post('gst_no'); $dl=post('dl_no');
         $sup_user=post('sup_username'); $sup_pass=post('sup_password');
         if(!$name)$errors[]='Name required.';
         if(!$phone)$errors[]='Phone required.';
         if(empty($errors)){
-            $d=['name'=>$name,'contact'=>$contact,'phone'=>$phone,'email'=>$email,'address'=>$addr,'gst_no'=>$gst,'dl_no'=>$dl,'updated_at'=>date('Y-m-d H:i:s')];
+            $d=['name'=>$name,'contact'=>$contact,'phone'=>$phone,'email'=>$email,'address'=>$addr,'gst_no'=>$vatRegNo,'dl_no'=>$dl,'updated_at'=>date('Y-m-d H:i:s')];
             if($act==='edit'&&$id){
                 $db->update('suppliers',fn($s)=>$s['id']===$id,$d);
                 setFlash('success','Updated.');
@@ -35,7 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     if($email){
                         $store=storeName(); $storeEmail=storeEmail();
                         $body=mailWrap("Supplier Account Created","<p>Dear {$name},</p><p>A supplier account has been created for <strong>{$store}</strong>.</p><p>Your account details are recorded in our system. Our purchasing team will contact you directly for purchase orders and communications.</p><p>Contact us: <a href='mailto:".$storeEmail."'>".$storeEmail."</a></p>");
-                        sendMail($email,"Supplier Account Created â€” {$store}",$body);
+                        sendMail($email,"Supplier Account Created - {$store}",$body);
                     }
                 }
                 setFlash('success','"'.$name.'" added successfully.');
@@ -127,7 +127,7 @@ adminHeader('Suppliers','suppliers');
 <div class="card"><div class="card-body p0">
   <?php if(empty($sups)):?><div class="empty-state"><p>No suppliers.</p></div><?php else:?>
   <div class="table-wrap"><table class="tbl">
-    <thead><tr><th>#</th><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>GST</th><th>DL No.</th><th>Portal</th><th>Batches</th><th></th></tr></thead>
+    <thead><tr><th>#</th><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>VAT</th><th>DL No.</th><th>Portal</th><th>Batches</th><th></th></tr></thead>
     <tbody>
     <?php foreach($sups as $s):
       $bc=$db->count('batches',fn($b)=>($b['supplier_id']??null)==$s['id']);
@@ -136,11 +136,11 @@ adminHeader('Suppliers','suppliers');
     <tr>
       <td class="text-muted text-sm"><?=e($s['id'])?></td>
       <td><div class="fw-600"><?=e($s['name'])?></div><?php if(!empty($s['address'])):?><div class="text-xs text-muted"><?=e($s['address'])?></div><?php endif;?></td>
-      <td class="text-sm"><?=e($s['contact']??'â€”')?></td>
+      <td class="text-sm"><?=e($s['contact']??'?')?></td>
       <td><?=e($s['phone'])?></td>
-      <td class="text-sm"><?=e($s['email']??'â€”')?></td>
-      <td><code class="mono"><?=e($s['gst_no']??'â€”')?></code></td>
-      <td class="text-sm"><?=e($s['dl_no']??'â€”')?></td>
+      <td class="text-sm"><?=e($s['email']??'?')?></td>
+      <td><code class="mono"><?=e($s['gst_no']??'?')?></code></td>
+      <td class="text-sm"><?=e($s['dl_no']??'?')?></td>
       <td><?=$hasPortal?'<span class="chip chip-green">Active</span>':'<span class="chip chip-gray">None</span>'?></td>
       <td class="tc"><span class="chip chip-blue"><?=$bc?></span></td>
       <td><div class="flex gap-1">
@@ -173,7 +173,7 @@ adminHeader('Suppliers','suppliers');
         <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="<?=e($edit['email']??post('email'))?>"></div>
       </div>
       <div class="form-row-2">
-        <div class="form-group"><label class="form-label">GST Number</label><input class="form-control" type="text" name="gst_no" value="<?=e($edit['gst_no']??post('gst_no'))?>" placeholder="15-digit GSTIN"></div>
+        <div class="form-group"><label class="form-label">VAT Registration Number</label><input class="form-control" type="text" name="gst_no" value="<?=e($edit['gst_no']??post('gst_no'))?>" placeholder="15-digit VAT Registration Number"></div>
         <div class="form-group"><label class="form-label">Drug Licence (DL) Number</label><input class="form-control" type="text" name="dl_no" value="<?=e($edit['dl_no']??post('dl_no'))?>" placeholder="e.g. MH-XX-12345"><div class="form-hint">Not required but recommended for invoices.</div></div>
       </div>
       <div class="form-group"><label class="form-label">Address</label><textarea class="form-control" name="address" rows="2"><?=e($edit['address']??post('address'))?></textarea></div>
@@ -249,7 +249,7 @@ function toggleReply(id){var el=document.getElementById(id);el.style.display=el.
       <input type="hidden" name="action" value="reply_supplier">
       <input type="hidden" name="reply_supplier_id" id="replySupId" value="">
       <div class="form-group"><label class="form-label">Your Reply</label>
-        <textarea class="form-control" name="reply_message" rows="4" required placeholder="Type your reply to the supplierâ€¦"></textarea>
+        <textarea class="form-control" name="reply_message" rows="4" required placeholder="Type your reply to the supplier..."></textarea>
       </div>
       <div class="alert alert-info"><span class="alert-body">This message will be saved and the supplier will be notified by email if their email is set.</span></div>
     </div>

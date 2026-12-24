@@ -87,7 +87,7 @@ adminHeader(poNo($id),'purchase');
       <?php if(!empty($cfg['store_address'])):?><div style="font-size:.78rem;color:var(--g6)"><?=e($cfg['store_address'])?></div><?php endif;?>
       <?php if(!empty($cfg['store_phone'])):?><div style="font-size:.78rem;color:var(--g6)">Tel: <?=e($cfg['store_phone'])?></div><?php endif;?>
       <?php if(!empty($cfg['store_email'])):?><div style="font-size:.78rem;color:var(--g6)">Email: <?=e($cfg['store_email'])?></div><?php endif;?>
-      <?php if(!empty($cfg['store_gst'])):?><div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-top:4px">GSTIN: <?=e($cfg['store_gst'])?></div><?php endif;?>
+      <?php if(vatRegistered($cfg)&&!empty($cfg['store_pan_vat'])):?><div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-top:4px">VAT Registration Number: <?=e($cfg['store_pan_vat']??'')?></div><?php endif;?>
     </div>
     <div style="text-align:right">
       <div style="font-size:1.1rem;font-weight:800;color:var(--navy);border:2px solid var(--navy);padding:4px 14px;border-radius:6px">PURCHASE ORDER</div>
@@ -121,7 +121,7 @@ adminHeader(poNo($id),'purchase');
       <?php if(!empty($sup['phone'])):?><p class="text-muted">Tel: <?=e($sup['phone'])?></p><?php endif;?>
       <?php if(!empty($sup['email'])):?><p class="text-muted">Email: <?=e($sup['email'])?></p><?php endif;?>
       <?php if(!empty($sup['address'])):?><p class="text-muted"><?=e($sup['address'])?></p><?php endif;?>
-      <?php if(!empty($sup['gst_no'])):?><p style="font-weight:700;color:var(--navy)">GSTIN: <?=e($sup['gst_no'])?></p><?php endif;?>
+      <?php if(!empty($sup['gst_no'])):?><p style="font-weight:700;color:var(--navy)">VAT Registration Number: <?=e($sup['gst_no'])?></p><?php endif;?>
       <?php if(!empty($sup['dl_no'])):?><p style="font-weight:700;color:var(--navy)">DL No: <?=e($sup['dl_no'])?></p><?php endif;?>
     </div>
     <div>
@@ -129,7 +129,7 @@ adminHeader(poNo($id),'purchase');
       <p class="fw-600"><?=e($cfg['store_name']??APP_NAME)?></p>
       <?php if(!empty($cfg['store_address'])):?><p class="text-muted"><?=e($cfg['store_address'])?></p><?php endif;?>
       <?php if(!empty($cfg['store_phone'])):?><p class="text-muted">Tel: <?=e($cfg['store_phone'])?></p><?php endif;?>
-      <?php if(!empty($cfg['store_gst'])):?><p style="font-weight:700;color:var(--navy)">GSTIN: <?=e($cfg['store_gst'])?></p><?php endif;?>
+      <?php if(vatRegistered($cfg)&&!empty($cfg['store_pan_vat'])):?><p style="font-weight:700;color:var(--navy)">VAT Registration Number: <?=e($cfg['store_pan_vat']??'')?></p><?php endif;?>
       <?php if(!empty($cfg['store_dl'])):?><p style="font-weight:700;color:var(--navy)">DL No: <?=e($cfg['store_dl'])?></p><?php endif;?>
     </div>
   </div>
@@ -149,28 +149,17 @@ adminHeader(poNo($id),'purchase');
         <th>HSN</th>
         <th class="tc">Qty</th>
         <th class="tr">Unit Price</th>
-        <th class="tr">GST%</th>
-        <th class="tr">Taxable Amt</th>
-        <th class="tr">GST Amt</th>
         <th class="tr">Total</th>
       </tr>
     </thead>
     <tbody>
-    <?php $tot=0; $totalTaxablePO=0; $totalGstPO=0;
+    <?php $tot=0;
     foreach($items as $i=>$it):
       $med=$medMap[$it['medicine_id']??0]??null;
       $qty=(int)($it['quantity']??0);
       $unitPrice=(float)($it['price']??0);
-      $gstPctPO=(float)($med['gst_percent']??12);
-      // Purchase price is GST-INCLUSIVE (as per Indian pharmacy practice)
-      // Back-calculate: taxable = (qty × price) / (1 + gst/100)
-      $lineInclGST = round($qty * $unitPrice, 2);
-      $taxablePO   = round($lineInclGST / (1 + $gstPctPO / 100), 2);
-      $gstAmtPO    = round($lineInclGST - $taxablePO, 2);
-      $lineTotalPO = $lineInclGST; // Total = inclusive amount (same as paid)
-      $tot         += $lineTotalPO;
-      $totalTaxablePO += $taxablePO;
-      $totalGstPO     += $gstAmtPO;
+      $lineTotalPO = round($qty * $unitPrice, 2);
+      $tot += $lineTotalPO;
     ?>
     <tr>
       <td><?=$i+1?></td>
@@ -181,9 +170,6 @@ adminHeader(poNo($id),'purchase');
       <td class="text-sm"><?=e($med['hsn_code']??'—')?></td>
       <td class="tc"><?=$qty?></td>
       <td class="tr"><?=money($unitPrice)?></td>
-      <td class="tr"><?=$gstPctPO?>%</td>
-      <td class="tr"><?=money($taxablePO)?></td>
-      <td class="tr"><?=money($gstAmtPO)?></td>
       <td class="tr fw-600"><?=money($lineTotalPO)?></td>
     </tr>
     <?php endforeach;?>
@@ -193,9 +179,7 @@ adminHeader(poNo($id),'purchase');
   <!-- TOTALS SUMMARY -->
   <div style="text-align:right;margin-top:14px">
     <div style="display:inline-block;padding:12px 18px;background:var(--g1);border-radius:var(--rl);font-size:.85rem;min-width:260px;border:1px solid var(--g3)">
-      <div style="display:flex;justify-content:space-between;gap:24px;margin-bottom:6px"><span class="text-muted">Taxable Amount</span><span><?=money($totalTaxablePO)?></span></div>
-      <div style="display:flex;justify-content:space-between;gap:24px;margin-bottom:6px"><span class="text-muted">Total GST</span><span><?=money($totalGstPO)?></span></div>
-      <div style="display:flex;justify-content:space-between;gap:24px;font-weight:800;font-size:1.05rem;border-top:2px solid var(--navy);padding-top:8px;margin-top:6px;color:var(--navy)"><span>Grand Total (incl. GST)</span><span><?=money($tot)?></span></div>
+      <div style="display:flex;justify-content:space-between;gap:24px;font-weight:800;font-size:1.05rem;color:var(--navy)"><span>Grand Total</span><span><?=money($tot)?></span></div>
     </div>
   </div>
 
@@ -214,7 +198,7 @@ adminHeader(poNo($id),'purchase');
     5. Payment will be made as per agreed terms upon receipt and verification of goods.<br>
     6. This is a computer-generated purchase order and is valid without physical signature.<br>
     <?php if(!empty($cfg['store_email'])):?>7. For queries: <?=e($cfg['store_email'])?><?php if(!empty($cfg['store_phone'])):?> | <?=e($cfg['store_phone'])?><?php endif;?><br><?php endif;?>
-    8. Subject to GST regulations and local jurisdiction.
+    8. Subject to applicable Nepal tax regulations and local jurisdiction.
   </div>
 
   <!-- Signature -->
@@ -229,7 +213,7 @@ adminHeader(poNo($id),'purchase');
     </div>
   </div>
 
-  
+
 </div></div></div>
 
 <script>

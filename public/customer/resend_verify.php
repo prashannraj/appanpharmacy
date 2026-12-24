@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             ]);
             $store=storeName(); $vurl=siteUrl('verify',['token'=>$tok]);
             $body=mailWrap("Verify Your Email","<p>Dear {$cust['name']},</p><p>You requested a new verification link for <strong>{$store}</strong>.</p><p>Please click the button below to verify your email address:</p><a href='{$vurl}' class='btn'>Verify My Email</a><p>Or copy this link:<br><code>{$vurl}</code></p><p>If you did not request this, ignore this email.</p>");
-            sendMail($email,"Verify Your Email â€” {$store}",$body);
+            sendMail($email,"Verify Your Email - {$store}",$body);
         }
         // Always show same message to prevent email enumeration
         $msg='If that email is registered and unverified, a new link has been sent. Please check your inbox.';
@@ -40,7 +40,7 @@ $cfg=getSettings(); $store=storeName();
 ?>
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resend Verification â€” <?=e($store)?></title>
+<title>Resend Verification ? <?=e($store)?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="<?=assetUrl('assets/css/app.css')?>">

@@ -17,7 +17,7 @@ $cust = !empty($inv['customer_id']) ? $db->findOne('customers', fn($c) => $c['id
 $cfg  = getSettings();
 $currency = currencySymbol(); // charset-safe
 
-// Calculate item-wise GST for proper display
+// Use the tax snapshot recorded at checkout. Legacy sales have no Nepal VAT snapshot.
 $medMapI = []; foreach($db->table('medicines') as $m) $medMapI[$m['id']] = $m;
 
 adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
@@ -55,7 +55,7 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
       <?php if(!empty($cfg['store_address'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px"><?=e($cfg['store_address'])?></p><?php endif;?>
       <?php if(!empty($cfg['store_phone'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px">Tel: <?=e($cfg['store_phone'])?></p><?php endif;?>
       <?php if(!empty($cfg['store_email'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px">Email: <?=e($cfg['store_email'])?></p><?php endif;?>
-      <?php $panVat = $cfg['store_pan_vat'] ?? $cfg['store_gst'] ?? ''; ?><?php if(!empty($panVat)):?><p style="font-size:.82rem;font-weight:700;margin-top:6px">PAN/VAT: <?=e($panVat)?></p><?php endif;?>
+      <?php $panVat = $cfg['store_pan_vat'] ?? ''; ?><?php if(!empty($panVat)):?><p style="font-size:.82rem;font-weight:700;margin-top:6px"><?=vatRegistered($cfg)?'VAT Registration Number':'PAN'?>: <?=e($panVat)?></p><?php endif;?>
       <?php if(!empty($cfg['store_dl'])):?><p style="font-size:.82rem;font-weight:700;margin-top:2px">DL No: <?=e($cfg['store_dl'])?></p><?php endif;?>
     </div>
     <div style="text-align:right">
@@ -105,22 +105,22 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
           <th style="width:52px">Batch</th>
           <th class="tc" style="width:36px">Qty</th>
           <th class="tr" style="width:72px">MRP/Unit</th>
-          <th class="tr" style="width:42px">GST%</th>
-          <th class="tr" style="width:72px">Taxable</th>
-          <th class="tr" style="width:72px">GST Amt</th>
+          <?php if(vatRegistered($cfg)):?><th class="tr" style="width:60px">VAT Rate</th><?php endif;?>
+          <?php if(vatRegistered($cfg)):?><th class="tr" style="width:72px">Subtotal</th><?php endif;?>
+          <?php if(vatRegistered($cfg)):?><th class="tr" style="width:72px">VAT Amount</th><?php endif;?>
           <th class="tr" style="width:80px">Amount</th>
         </tr>
       </thead>
       <tbody>
       <?php
-      $totalTaxable = 0; $totalGstAmt = 0;
+      $totalTaxable = 0; $totalVatAmount = 0;
       foreach($inv['cart'] as $i => $item):
           $med     = $medMapI[$item['medicine_id']??0] ?? null;
-          $gstPct  = (float)($item['gst_pct'] ?? $med['gst_percent'] ?? 18);
-          $baseAmt = round($item['price'] / (1 + $gstPct/100), 2);
-          $gstAmt  = round($item['price'] - $baseAmt, 2);
+          $vatRate  = (float)($item['vat_rate'] ?? 0);
+          $vatLineAmount  = (float)($item['vat_amount'] ?? 0);
+          $baseAmt = (float)($item['vat_base'] ?? ((float)($item['price']??0) - $vatLineAmount));
           $totalTaxable += $baseAmt;
-          $totalGstAmt  += $gstAmt;
+          $totalVatAmount  += $vatLineAmount;
       ?>
       <tr>
         <td><?=$i+1?></td>
@@ -132,10 +132,10 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
         <td style="font-size:.75rem;font-family:monospace"><?=e($item['batch']??'')?></td>
         <td class="tc"><?=e($item['qty']??0)?></td>
         <td class="tr"><?=$currency?><?=number_format($item['mrp']??0,2)?></td>
-        <td class="tr"><?=$gstPct?>%</td>
-        <td class="tr"><?=$currency?><?=number_format($baseAmt,2)?></td>
-        <td class="tr"><?=$currency?><?=number_format($gstAmt,2)?></td>
-        <td class="tr fw-600"><?=$currency?><?=number_format($item['price']??0,2)?></td>
+        <?php if(vatRegistered($cfg)):?><td class="tr"><?=($item['vat_classification']??'')==='exempt_medicine'?'VAT Exempt':($vatRate>0?$vatRate.'%':'Not Classified')?></td><?php endif;?>
+        <?php if(vatRegistered($cfg)):?><td class="tr"><?=$currency?><?=number_format($baseAmt,2)?></td><?php endif;?>
+        <?php if(vatRegistered($cfg)):?><td class="tr"><?=$currency?><?=number_format($vatLineAmount,2)?></td><?php endif;?>
+        <td class="tr fw-600"><?=$currency?><?=number_format($baseAmt+$vatLineAmount,2)?></td>
       </tr>
       <?php endforeach;?>
       </tbody>
@@ -144,10 +144,10 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
     <!-- TOTALS -->
     <div style="text-align:right;margin-top:12px">
       <div style="display:inline-block;padding:10px 16px;background:var(--g1);border-radius:var(--rl);font-size:.85rem;min-width:220px">
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Taxable Amount</span><span><?=$currency?><?=number_format($totalTaxable,2)?></span></div>
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Total GST</span><span><?=$currency?><?=number_format($totalGstAmt,2)?></span></div>
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Subtotal after discount</span><span><?=$currency?><?=number_format($totalTaxable,2)?></span></div>
+        <?php if($totalVatAmount>0):?><div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">VAT Amount</span><span><?=$currency?><?=number_format($totalVatAmount,2)?></span></div><?php endif;?>
         <?php if(($inv['disc']??0)>0):?>
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px;color:var(--green)"><span>Discount<?=!empty($inv['disc_name'])?' ('.$inv['disc_name'].')':''?></span><span>- <?=$currency?><?=number_format($inv['disc'],2)?></span></div>
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px;color:var(--green)"><span>Discount applied</span><span><?=$currency?><?=number_format($inv['disc'],2)?></span></div>
         <?php endif;?>
         <div style="display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:1rem;border-top:1px solid var(--g3);padding-top:6px;margin-top:4px;color:var(--navy)"><span>Grand Total</span><span><?=$currency?><?=number_format($inv['grand'],2)?></span></div>
         <div style="font-size:.72rem;color:var(--g5);margin-top:3px"><?=amountInWords($inv['grand'])?> only</div>
@@ -161,7 +161,7 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
       2. Please check the expiry date and batch number before purchase.<br>
       3. This is a computer-generated invoice and does not require a physical signature.<br>
       4. For any queries, contact us at <?=e(storeEmail())?> or <?=e($cfg['store_phone']??'')?><br>
-      5. Subject to <?=e($cfg['store_gst']?'GST regulations and ':'')?> local jurisdiction.
+      5. Subject to applicable Nepal tax regulations and local jurisdiction.
     </div>
 
     <div class="inv-foot">

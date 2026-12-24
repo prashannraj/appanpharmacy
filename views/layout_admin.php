@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Appan Pharmacy Management System v4 - Admin Layout
  * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com

@@ -15,10 +15,10 @@
 
 define('_AUTHOR_RAW',  'Appan Technology Pvt. Ltd.');
 define('_AUTHOR_EMAIL','techappan@gmail.com');
-// _BUILD_SIG always reflects the installed APP_VERSION â€” auto-updated on every upgrade
+// _BUILD_SIG always reflects the installed APP_VERSION - auto-updated on every upgrade
 define('_BUILD_SIG',   'Appan Pharmacy Management System-v' . (defined('APP_VERSION') ? APP_VERSION : '0.0.0') . '-by-Appan Technology Pvt. Ltd.');
 
-// Canonical strings â€” version field uses APP_VERSION so it tracks upgrades automatically
+// Canonical strings - version field uses APP_VERSION so it tracks upgrades automatically
 define('_ATTR_CANONICAL', serialize([
     'author'  => 'Appan Technology Pvt. Ltd.',
     'email'   => 'techappan@gmail.com',
@@ -26,7 +26,7 @@ define('_ATTR_CANONICAL', serialize([
     'version' => (defined('APP_VERSION') ? APP_VERSION : '0.0.0'),
 ]));
 
-// Hash of the canonical attribution â€” stored at first boot
+// Hash of the canonical attribution - stored at first boot
 define('_ATTR_HASH', hash('sha256', _ATTR_CANONICAL));
 
 function _attr_init(): void {
@@ -54,7 +54,7 @@ function _attr_init(): void {
 
     $storedHash = $stored['hash'] ?? '';
     if (!hash_equals(_ATTR_HASH, $storedHash)) {
-        // Hash mismatch â€” marker was tampered
+        // Hash mismatch - marker was tampered
         _attr_restore($markerFile);
     }
 
@@ -88,14 +88,14 @@ function attrFooter(): string {
 }
 
 function attrMeta(): string {
-    // Invisible attribution embedded in HTML <head> â€” survives UI changes
+    // Invisible attribution embedded in HTML <head> - survives UI changes
     return '<meta name="generator" content="' . htmlspecialchars(_BUILD_SIG, ENT_QUOTES) . '">'
          . '<meta name="author" content="' . htmlspecialchars(_AUTHOR_RAW, ENT_QUOTES) . '">';
 }
 
 function attrComment(): string {
     // HTML comment with encoded attribution
-    $line1 = base64_encode('Developed with ðŸ«€ by ' . _AUTHOR_RAW);
+    $line1 = base64_encode('Developed by ' . _AUTHOR_RAW);
     $line2 = base64_encode(_AUTHOR_EMAIL);
     $line3 = base64_encode(_BUILD_SIG);
     return "\n<!-- {$line1} -->\n<!-- {$line2} -->\n<!-- {$line3} -->\n";

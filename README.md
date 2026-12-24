@@ -1,4 +1,4 @@
-﻿# Appan Pharmacy Management System v1.0.0 â€” Complete Pharmacy Management System
+﻿# Appan Pharmacy Management System v1.0.0 - Complete Pharmacy Management System
 
 **Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com**
 
@@ -11,7 +11,7 @@
 1. Extract `Appan Pharmacy Management System/` to your web root directory.
 2. Open your browser and navigate to `http://localhost/Appan Pharmacy Management System/`
 3. The **Setup Wizard** will launch automatically on first run.
-4. Complete the 4 setup steps: **Store Info** â†’ **Admin Account** â†’ **Storage** â†’ **Confirm**
+4. Complete the 4 setup steps: **Store Info** - **Admin Account** - **Storage** - **Confirm**
 5. Log in with your new admin credentials.
 
 ---
@@ -23,7 +23,7 @@
 | Module | Features |
 | --- | --- |
 | **Dashboard** | Live stats, 7-day sales chart, low-stock alerts, top medicines, recent activity |
-| **Medicines** | Full CRUD, search, dosage forms, HSN codes, GST%, rack location tracking |
+| **Medicines** | Full CRUD, search, dosage forms, HSN codes, VAT Rate, rack location tracking |
 | **Import CSV** | Bulk import medicines from CSV with preview & duplicate detection |
 | **Batches & Stock** | Full batch management, expiry tracking, unit/strip pricing, status filters |
 | **Stock Adjustment** | Add/Remove inventory with reason codes & audit trail |
@@ -40,12 +40,12 @@
 | **Expiry Report** | Tiered reports (Expired, 30 days, 90 days, Good) with stock count |
 | **User Management**| Add/edit/toggle staff accounts, role-based access control (Admin/Staff) |
 | **Settings** | Store info, currency symbol, stock thresholds, SMTP setup, password change |
-| **Software Update**| GitHub-verified update delivery â€” no unverified file uploads accepted |
+| **Software Update**| GitHub-verified update delivery - no unverified file uploads accepted |
 
 ### Supplier Portal
 
 - Dashboard with active purchase order summaries
-- View purchase orders and update delivery status (*Confirmed* â†’ *Shipped* â†’ *Received*)
+- View purchase orders and update delivery status (*Confirmed* - *Shipped* - *Received*)
 - Direct message interface to contact store administration via email notifications
 - Profile & account password management
 
@@ -76,29 +76,27 @@
 
 ## Project Structure
 
-```text
 Appan Pharmacy Management System/
-â”œâ”€â”€ index.php                â† Router (all pages routed via ?p=pagename)
-â”œâ”€â”€ config/app.php           â† Application bootstrap & system constants
-â”œâ”€â”€ helpers/
-â”‚   â”œâ”€â”€ JsonDB.php           â† JSON storage engine
-â”‚   â”œâ”€â”€ MySQLDB.php          â† MySQL storage engine
-â”‚   â”œâ”€â”€ Mailer.php           â† SMTP mailer (AES-256-GCM encrypted credentials)
-â”‚   â””â”€â”€ functions.php        â† Auth, CSRF, rate-limiting, and core utilities
-â”œâ”€â”€ views/
-â”‚   â”œâ”€â”€ layout_admin.php     â† Admin shell layout (enforces security headers)
-â”‚   â””â”€â”€ layout_portal.php    â† Customer/Supplier portal shell layout
-â”œâ”€â”€ assets/
-â”‚   â”œâ”€â”€ css/app.css
-â”‚   â””â”€â”€ js/app.js
-â”œâ”€â”€ data/                    â† Auto-created directory for JSON storage
-â”œâ”€â”€ nginx.conf.example       â† Recommended Nginx server configuration
-â””â”€â”€ public/
-    â”œâ”€â”€ admin/
-    â”œâ”€â”€ supplier/
-    â”œâ”€â”€ customer/
-    â””â”€â”€ setup/
-```
+|-- index.php                -> Router (all pages routed via ?p=pagename)
+|-- config/app.php           -> Application bootstrap and system constants
+|-- helpers/
+|   |-- JsonDB.php           -> JSON storage engine
+|   |-- MySQLDB.php          -> MySQL storage engine
+|   |-- Mailer.php           -> SMTP mailer (AES-256-GCM encrypted credentials)
+|   +-- functions.php        -> Auth, CSRF, rate-limiting, and core utilities
+|-- views/
+|   |-- layout_admin.php     -> Admin shell layout (enforces security headers)
+|   +-- layout_portal.php    -> Customer/Supplier portal shell layout
+|-- assets/
+|   |-- css/app.css
+|   +-- js/app.js
+|-- data/                    -> Auto-created directory for JSON storage
+|-- nginx.conf.example       -> Recommended Nginx server configuration
++-- public/
+    |-- admin/
+    |-- supplier/
+    |-- customer/
+    +-- setup/```
 
 ---
 
@@ -130,4 +128,4 @@ If you have questions, need assistance with installation, or want to suggest new
 
 ---
 
-*Appan Pharmacy Management System v1.0.0 â€” Built with care by Appan Technology Pvt. Ltd.*
+*Appan Pharmacy Management System v1.0.0 - Built with care by Appan Technology Pvt. Ltd.*

@@ -29,13 +29,13 @@ startSession();
 
 $p = preg_replace('/[^a-z0-9_]/', '', get('p', ''));
 
-// â”€â”€ Setup guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+//  Setup guard
 // Check settings table exists AND has a row (not just table present but empty)
 $setupDone = false;
 try {
     $setupDone = $db->count('settings') > 0;
 } catch (Exception $e) {
-    // Table might not exist yet â€” treat as not set up
+    // Table might not exist yet - treat as not set up
     $setupDone = false;
 }
 

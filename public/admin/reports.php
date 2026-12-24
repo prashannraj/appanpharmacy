@@ -33,16 +33,16 @@ if (get('export') === 'csv') {
     fputcsv($fp, ['Export Date: ' . date('d M Y H:i:s')]);
     fputcsv($fp, []);
     fputcsv($fp, ['=== MONTHLY SUMMARY ===']);
-    fputcsv($fp, ['Month', 'Sales Count', 'Revenue', 'GST Collected', 'Discount']);
+    fputcsv($fp, ['Month', 'Sales Count', 'Revenue', 'VAT Collected', 'Discount']);
     if ($db instanceof MySQLDB) {
         $rows = $db->pdo()->query("SELECT DATE_FORMAT(sale_date,'%Y-%m') m, COUNT(*) cnt,
-            SUM(grand_total) rev, SUM(gst_amount) gst, SUM(discount_amount) disc
+            SUM(grand_total) rev, SUM(vat_amount) vat, SUM(discount_amount) disc
             FROM sales GROUP BY m ORDER BY m DESC LIMIT 12")->fetchAll();
         foreach ($rows as $r)
-            fputcsv($fp,[date('M Y',strtotime($r['m'].'-01')),$r['cnt'],number_format($r['rev'],2),number_format($r['gst'],2),number_format($r['disc'],2)]);
+            fputcsv($fp,[date('M Y',strtotime($r['m'].'-01')),$r['cnt'],number_format($r['rev'],2),number_format($r['vat'],2),number_format($r['disc'],2)]);
     } else {
         $allS = $db->table('sales');
-        for ($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allS,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;fputcsv($fp,[date('M Y',strtotime($m.'-01')),count($ms),number_format(array_sum(array_column(array_values($ms),'grand_total')),2),number_format(array_sum(array_column(array_values($ms),'gst_amount')),2),number_format(array_sum(array_column(array_values($ms),'discount_amount')),2)]);}
+        for ($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allS,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;fputcsv($fp,[date('M Y',strtotime($m.'-01')),count($ms),number_format(array_sum(array_column(array_values($ms),'grand_total')),2),number_format(array_sum(array_column(array_values($ms),'vat_amount')),2),number_format(array_sum(array_column(array_values($ms),'discount_amount')),2)]);}
     }
     fputcsv($fp, []);
     fputcsv($fp, ['=== TOP MEDICINES (by units sold) ===']);
@@ -63,12 +63,12 @@ if (get('export') === 'excel') {
     $fname = 'Appan Pharmacy Management System_Analytics_' . date('Y-m-d') . '.xls';
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename="' . $fname . '"');
-    echo "Appan Pharmacy Management System Analytics — " . storeName() . "\nExport Date\t" . date('d M Y H:i') . "\n\n=== MONTHLY SUMMARY ===\nMonth\tSales\tRevenue\tGST\tDiscount\n";
+    echo "Appan Pharmacy Management System Analytics — " . storeName() . "\nExport Date\t" . date('d M Y H:i') . "\n\n=== MONTHLY SUMMARY ===\nMonth\tSales\tRevenue\tVAT Amount\tDiscount\n";
     if ($db instanceof MySQLDB) {
-        $rows=$db->pdo()->query("SELECT DATE_FORMAT(sale_date,'%Y-%m') m,COUNT(*) cnt,SUM(grand_total) rev,SUM(gst_amount) gst,SUM(discount_amount) disc FROM sales GROUP BY m ORDER BY m DESC LIMIT 12")->fetchAll();
-        foreach($rows as $r) echo date('M Y',strtotime($r['m'].'-01'))."\t".$r['cnt']."\t".number_format($r['rev'],2)."\t".number_format($r['gst'],2)."\t".number_format($r['disc'],2)."\n";
+        $rows=$db->pdo()->query("SELECT DATE_FORMAT(sale_date,'%Y-%m') m,COUNT(*) cnt,SUM(grand_total) rev,SUM(vat_amount) vat,SUM(discount_amount) disc FROM sales GROUP BY m ORDER BY m DESC LIMIT 12")->fetchAll();
+        foreach($rows as $r) echo date('M Y',strtotime($r['m'].'-01'))."\t".$r['cnt']."\t".number_format($r['rev'],2)."\t".number_format($r['vat'],2)."\t".number_format($r['disc'],2)."\n";
     } else {
-        $allS=$db->table('sales'); for($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allS,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;echo date('M Y',strtotime($m.'-01'))."\t".count($ms)."\t".number_format(array_sum(array_column(array_values($ms),'grand_total')),2)."\t".number_format(array_sum(array_column(array_values($ms),'gst_amount')),2)."\t".number_format(array_sum(array_column(array_values($ms),'discount_amount')),2)."\n";}
+        $allS=$db->table('sales'); for($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allS,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;echo date('M Y',strtotime($m.'-01'))."\t".count($ms)."\t".number_format(array_sum(array_column(array_values($ms),'grand_total')),2)."\t".number_format(array_sum(array_column(array_values($ms),'vat_amount')),2)."\t".number_format(array_sum(array_column(array_values($ms),'discount_amount')),2)."\n";}
     }
     echo "\n=== TOP MEDICINES ===\nRank\tMedicine\tUnits Sold\n";
     if ($db instanceof MySQLDB) {
@@ -88,7 +88,7 @@ if ($db instanceof MySQLDB) {
     $pdo = $db->pdo();
 
     // Monthly stats
-    $mRow  = $pdo->prepare("SELECT COUNT(*) cnt, COALESCE(SUM(grand_total),0) rev, COALESCE(SUM(gst_amount),0) gst FROM sales WHERE DATE_FORMAT(sale_date,'%Y-%m')=?");
+    $mRow  = $pdo->prepare("SELECT COUNT(*) cnt, COALESCE(SUM(grand_total),0) rev, COALESCE(SUM(vat_amount),0) vat FROM sales WHERE DATE_FORMAT(sale_date,'%Y-%m')=?");
     $mRow->execute([$thisMonth]); $mRow = $mRow->fetch();
     $lmRow = $pdo->prepare("SELECT COALESCE(SUM(grand_total),0) rev FROM sales WHERE DATE_FORMAT(sale_date,'%Y-%m')=?");
     $lmRow->execute([$lastMonth]); $lmRow = $lmRow->fetch();
@@ -96,8 +96,9 @@ if ($db instanceof MySQLDB) {
     $growth = $lmRev > 0 ? round(($mRev - $lmRev) / $lmRev * 100, 1) : 0;
 
     // Totals
-    $totRow = $pdo->query("SELECT COUNT(*) cnt, COALESCE(SUM(grand_total),0) rev, COALESCE(SUM(gst_amount),0) gst FROM sales")->fetch();
-    $totalRev = (float)$totRow['rev']; $totalGst = (float)$totRow['gst']; $totalSales = (int)$totRow['cnt'];
+    $totRow = $pdo->query("SELECT COUNT(*) cnt, COALESCE(SUM(grand_total),0) rev, COALESCE(SUM(vat_amount),0) vat FROM sales")->fetch();
+    $totalRev = (float)$totRow['rev']; $totalVat = (float)$totRow['vat']; $totalSales = (int)$totRow['cnt'];
+    $totalLegacyTax = (float)$pdo->query("SELECT COALESCE(SUM(CASE WHEN vat_amount IS NULL THEN COALESCE(gst_amount,0) ELSE 0 END),0) FROM sales")->fetchColumn();
     $dayCount = (int)($pdo->query("SELECT COUNT(DISTINCT sale_date) FROM sales")->fetchColumn() ?: 1);
     $dailyAvg = $dayCount > 0 ? round($totalRev / $dayCount, 2) : 0;
 
@@ -124,7 +125,7 @@ if ($db instanceof MySQLDB) {
     $payMeth = []; foreach ($pmRows as $r) $payMeth[ucfirst($r['payment_method']??'Cash')] = (int)$r['cnt'];
 
     // Monthly summary table
-    $mSummary = $pdo->query("SELECT DATE_FORMAT(sale_date,'%Y-%m') m, COUNT(*) cnt, SUM(grand_total) rev, SUM(gst_amount) gst, SUM(discount_amount) disc FROM sales GROUP BY m ORDER BY m DESC LIMIT 12")->fetchAll();
+    $mSummary = $pdo->query("SELECT DATE_FORMAT(sale_date,'%Y-%m') m, COUNT(*) cnt, SUM(grand_total) rev, SUM(vat_amount) vat, SUM(discount_amount) disc FROM sales GROUP BY m ORDER BY m DESC LIMIT 12")->fetchAll();
 
 } else {
     // JSON fallback — PHP aggregation
@@ -137,7 +138,8 @@ if ($db instanceof MySQLDB) {
     $lmRev=(float)array_sum(array_column(array_values($lmSales),'grand_total'));
     $growth=$lmRev>0?round(($mRev-$lmRev)/$lmRev*100,1):0;
     $totalRev=(float)array_sum(array_column($allSales,'grand_total'));
-    $totalGst=(float)array_sum(array_column($allSales,'gst_amount'));
+    $totalVat=(float)array_sum(array_column($allSales,'vat_amount'));
+    $totalLegacyTax=(float)array_sum(array_map(fn($s)=>!isset($s['vat_amount'])?(float)($s['gst_amount']??0):0,$allSales));
     $totalSales=count($allSales);
     $dayCount=count(array_unique(array_column($allSales,'sale_date')))?:1;
     $dailyAvg=$dayCount>0?round($totalRev/$dayCount,2):0;
@@ -145,7 +147,7 @@ if ($db instanceof MySQLDB) {
     $medQty=[];foreach($allItems as $si){$mid=$si['medicine_id']??0;$medQty[$mid]=($medQty[$mid]??0)+($si['quantity']??0);}arsort($medQty);$topMeds=array_slice($medQty,0,10,true);$maxQ=!empty($topMeds)?max($topMeds):1;
     $custSpend=[];foreach($allSales as $s){if(!empty($s['customer_id']))$custSpend[$s['customer_id']]=($custSpend[$s['customer_id']]??0)+($s['grand_total']??0);}arsort($custSpend);$topCusts=array_slice($custSpend,0,5,true);$maxCS=!empty($topCusts)?max($topCusts):1;
     $payMeth=[];foreach($allSales as $s){$pm=ucfirst($s['payment_method']??'cash');$payMeth[$pm]=($payMeth[$pm]??0)+1;}
-    $mSummary=[];for($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allSales,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;$mSummary[]=['m'=>$m,'cnt'=>count($ms),'rev'=>array_sum(array_column(array_values($ms),'grand_total')),'gst'=>array_sum(array_column(array_values($ms),'gst_amount')),'disc'=>array_sum(array_column(array_values($ms),'discount_amount'))];}
+    $mSummary=[];for($i=0;$i<12;$i++){$m=date('Y-m',strtotime("-{$i} months"));$ms=array_filter($allSales,fn($s)=>strpos($s['sale_date']??'',$m)===0);if(empty($ms))continue;$mSummary[]=['m'=>$m,'cnt'=>count($ms),'rev'=>array_sum(array_column(array_values($ms),'grand_total')),'vat'=>array_sum(array_column(array_values($ms),'vat_amount')),'disc'=>array_sum(array_column(array_values($ms),'discount_amount'))];}
 }
 
 adminHeader('Analytics', 'reports');
@@ -167,7 +169,8 @@ adminHeader('Analytics', 'reports');
 <div class="stats-row">
   <div class="stat s-blue"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="stat-lbl">This Month</div><div class="stat-val"><?= money($mRev) ?></div><div class="stat-note" style="color:<?= $growth >= 0 ? 'var(--green)' : 'var(--red)' ?>"><?= $growth >= 0 ? '+' : '' ?><?= abs($growth) ?>% vs last</div></div>
   <div class="stat s-green"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-lbl">Total Revenue</div><div class="stat-val"><?= money($totalRev) ?></div><div class="stat-note"><?= $totalSales ?> sales</div></div>
-  <div class="stat s-purple"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="stat-lbl">GST Collected</div><div class="stat-val"><?= money($totalGst) ?></div></div>
+  <div class="stat s-purple"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="stat-lbl">VAT Collected</div><div class="stat-val"><?= money($totalVat) ?></div></div>
+  <div class="stat s-purple"><div class="stat-lbl">Legacy tax recorded</div><div class="stat-val"><?= money($totalLegacyTax) ?></div></div>
   <div class="stat s-teal"><div class="stat-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 3 12 8 17"/></svg></div><div class="stat-lbl">Daily Avg</div><div class="stat-val"><?= money($dailyAvg) ?></div></div>
 </div>
 
@@ -222,14 +225,14 @@ adminHeader('Analytics', 'reports');
     <div class="card-hdr"><div class="card-title">Monthly Summary Table</div></div>
     <div class="card-body p0">
       <div class="table-wrap"><table class="tbl">
-        <thead><tr><th>Month</th><th class="tc">Sales</th><th class="tr">Revenue</th><th class="tr">GST</th><th class="tr">Discount</th></tr></thead>
+        <thead><tr><th>Month</th><th class="tc">Sales</th><th class="tr">Revenue</th><th class="tr">VAT</th><th class="tr">Discount</th></tr></thead>
         <tbody>
         <?php foreach ($mSummary as $row): ?>
         <tr>
           <td class="fw-600"><?= date('M Y', strtotime(($row['m'] ?? date('Y-m')).'-01')) ?></td>
           <td class="tc"><span class="chip chip-blue"><?= (int)($row['cnt']??0) ?></span></td>
           <td class="tr fw-600"><?= money($row['rev']??0) ?></td>
-          <td class="tr text-muted"><?= money($row['gst']??0) ?></td>
+          <td class="tr text-muted"><?= money($row['vat']??0) ?></td>
           <td class="tr text-muted"><?= money($row['disc']??0) ?></td>
         </tr>
         <?php endforeach; ?>

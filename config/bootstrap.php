@@ -19,7 +19,7 @@ $mandatory_env = ['APP_NAME', 'APP_ENV', 'DB_CONNECTION', 'DB_HOST', 'DB_NAME', 
 $missing = [];
 
 foreach ($mandatory_env as $var) {
-    if (!defined($var) && !isset($_ENV[$var] ?? null)) {
+    if (!defined($var) && !isset($_ENV[$var])) {
         $missing[] = $var;
     }
 }

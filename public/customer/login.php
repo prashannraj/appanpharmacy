@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Appan Pharmacy Management System - Customer/Patient Login
  * Developed by Appan Technology Pvt. Ltd.

@@ -45,13 +45,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $storeEmail = storeEmail();
         $storeName  = storeName();
         $body = mailWrap(
-            'Supplier Inquiry â€” ' . e($sup['name'] ?? 'Supplier'),
+            'Supplier Inquiry - ' . e($sup['name'] ?? 'Supplier'),
             '<p><strong>From:</strong> ' . e($sup['name'] ?? '') . ' (Supplier)</p>'
             . '<p><strong>Subject:</strong> ' . e($subject) . '</p>'
             . '<p><strong>Email:</strong> ' . e($su['email'] ?? '') . '</p>'
             . '<hr><p>' . nl2br(e($message)) . '</p>'
         );
-        sendMail($storeEmail, '[Supplier Inquiry] ' . e($subject) . ' â€” ' . e($sup['name'] ?? ''), $body);
+        sendMail($storeEmail, '[Supplier Inquiry] ' . e($subject) . ' - ' . e($sup['name'] ?? ''), $body);
         $sent = true;
     }
     } // end rate-limit else
@@ -133,7 +133,7 @@ portalHeader('Contact Store', 'supplier', 'sup_contact', $navItems, ['name' => '
           </select>
         </div>
         <div class="form-group"><label class="form-label">Message <span class="req">*</span></label>
-          <textarea class="form-control" name="message" rows="4" required placeholder="Type your message hereâ€¦"></textarea>
+          <textarea class="form-control" name="message" rows="4" required placeholder="Type your message here..."></textarea>
         </div>
         <button type="submit" class="btn btn-success">Send Message</button>
       </form>
