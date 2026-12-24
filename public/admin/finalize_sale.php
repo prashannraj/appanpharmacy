@@ -70,6 +70,12 @@ $upiRef    = post('upi_ref', $cart[0]['upi_ref'] ?? '');
 $chequeNo  = post('cheque_no', $cart[0]['cheque_no'] ?? '');
 $chequeBank= post('cheque_bank', $cart[0]['cheque_bank'] ?? '');
 $chequeDate= post('cheque_date', $cart[0]['cheque_date'] ?? '') ?: null;
+$transferRef = post('transfer_ref', $cart[0]['transfer_ref'] ?? '');
+$cardRef     = post('card_ref', $cart[0]['card_ref'] ?? '');
+$creditTerms = post('credit_terms', $cart[0]['credit_terms'] ?? '');
+$fonepayTid  = post('fonepay_tid', $cart[0]['fonepay_tid'] ?? '');
+$esewaTid    = post('esewa_tid', $cart[0]['esewa_tid'] ?? '');
+$khaltiTid   = post('khalti_tid', $cart[0]['khalti_tid'] ?? '');
 
 // Wrap the entire sale write in a transaction (MySQL only) to prevent
 // race conditions where two simultaneous sales could oversell the same batch.
@@ -96,6 +102,12 @@ $saleId = $db->insert('sales', [
     'cheque_no'       => $chequeNo,
     'cheque_bank'     => $chequeBank,
     'cheque_date'     => $chequeDate,
+    'transfer_ref'    => $transferRef,
+    'card_ref'        => $cardRef,
+    'credit_terms'    => $creditTerms,
+    'fonepay_tid'     => $fonepayTid,
+    'esewa_tid'       => $esewaTid,
+    'khalti_tid'      => $khaltiTid,
     'created_by'      => $_SESSION['admin_id'] ?? 0,
     'created_at'      => date('Y-m-d H:i:s'),
 ]);
@@ -177,23 +189,29 @@ if ($discId) {
 }
 
 $_SESSION['last_invoice'] = [
-    'sale_id'    => $saleId,
-    'cart'       => $cart,
-    'sub'        => $sub,
-    'gst'        => $gstAmt,
-    'disc'       => $discAmt,
-    'disc_name'  => $discName,
-    'disc_pct'   => $discPct,
-    'grand'      => $grand,
-    'customer_id'=> $custId,
-    'payment'    => $pmeth,
-    'upi_ref'    => $upiRef,
-    'cheque_no'  => $chequeNo,
-    'cheque_bank'=> $chequeBank,
-    'cheque_date'=> $chequeDate ?: '',
-    'date'       => $today,
-    'time'       => date('h:i A'),
-    'datetime'   => date('Y-m-d H:i:s'),
+    'sale_id'     => $saleId,
+    'cart'        => $cart,
+    'sub'         => $sub,
+    'gst'         => $gstAmt,
+    'disc'        => $discAmt,
+    'disc_name'   => $discName,
+    'disc_pct'    => $discPct,
+    'grand'       => $grand,
+    'customer_id' => $custId,
+    'payment'     => $pmeth,
+    'upi_ref'     => $upiRef,
+    'cheque_no'   => $chequeNo,
+    'cheque_bank' => $chequeBank,
+    'cheque_date' => $chequeDate ?: '',
+    'transfer_ref'=> $transferRef,
+    'card_ref'    => $cardRef,
+    'credit_terms'=> $creditTerms,
+    'fonepay_tid' => $fonepayTid,
+    'esewa_tid'   => $esewaTid,
+    'khalti_tid'  => $khaltiTid,
+    'date'        => $today,
+    'time'        => date('h:i A'),
+    'datetime'    => date('Y-m-d H:i:s'),
 ];
 $_SESSION['cart'] = [];
 unset($_SESSION['cart_cust']);

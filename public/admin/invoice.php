@@ -55,7 +55,7 @@ adminHeader('Invoice ' . invNo($inv['sale_id']), 'sales');
       <?php if(!empty($cfg['store_address'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px"><?=e($cfg['store_address'])?></p><?php endif;?>
       <?php if(!empty($cfg['store_phone'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px">Tel: <?=e($cfg['store_phone'])?></p><?php endif;?>
       <?php if(!empty($cfg['store_email'])):?><p style="font-size:.78rem;opacity:.82;margin-bottom:2px">Email: <?=e($cfg['store_email'])?></p><?php endif;?>
-      <?php if(!empty($cfg['store_gst'])):?><p style="font-size:.82rem;font-weight:700;margin-top:6px">GSTIN: <?=e($cfg['store_gst'])?></p><?php endif;?>
+      <?php $panVat = $cfg['store_pan_vat'] ?? $cfg['store_gst'] ?? ''; ?><?php if(!empty($panVat)):?><p style="font-size:.82rem;font-weight:700;margin-top:6px">PAN/VAT: <?=e($panVat)?></p><?php endif;?>
       <?php if(!empty($cfg['store_dl'])):?><p style="font-size:.82rem;font-weight:700;margin-top:2px">DL No: <?=e($cfg['store_dl'])?></p><?php endif;?>
     </div>
     <div style="text-align:right">

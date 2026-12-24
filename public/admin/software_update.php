@@ -5,7 +5,7 @@
  *
  * SECURITY (C2) FIX: Removed manual ZIP upload. Updates are now downloaded
  * directly from the official GitHub Releases page:
- *   https://github.com/psvim/drxstore/releases
+ *   https://github.com/prashannraj/appanpharmacy/releases
  *
  * Flow:
  *   1. Admin clicks "Check for Updates"
@@ -18,7 +18,7 @@
  *
  * Security guarantees (replaces upload-based attack surface):
  *   - No user-supplied file accepted
- *   - Download source hard-coded to github.com/psvim/drxstore only
+ *   - Download source hard-coded to github.com/prashannraj/appanpharmacy only
  *   - Redirects NOT followed (prevents redirect-based SSRF)
  *   - Path traversal protection: all entries validated against ROOT
  *   - New PHP files not in current install are blocked (prevents backdoor injection)
@@ -31,8 +31,8 @@ require_once ROOT.'/views/layout_admin.php';
 requireAdmin(true); // admin-only, not staff
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const GITHUB_API_URL  = 'https://api.github.com/repos/psvim/drxstore/releases/latest';
-const GITHUB_REPO_URL = 'https://github.com/psvim/drxstore/releases';
+const GITHUB_API_URL  = 'https://api.github.com/repos/prashannraj/appanpharmacy/releases/latest';
+const GITHUB_REPO_URL = 'https://github.com/prashannraj/appanpharmacy/releases';
 const GITHUB_HOST     = 'github.com';           // asset downloads only from this host
 const GITHUB_RAW_HOST = 'objects.githubusercontent.com'; // GitHub's CDN for release assets
 const GITHUB_API_HOST = 'api.github.com';       // zipball_url / tarball_url fallback
@@ -187,9 +187,9 @@ function fetchLatestRelease(): array {
 
     // Build the archive URL directly from the tag — always works for any GitHub release,
     // no attached assets required.
-    // e.g. https://github.com/psvim/drxstore/archive/refs/tags/v2.0.0-production.zip
-    $zipUrl  = 'https://github.com/psvim/drxstore/archive/refs/tags/' . rawurlencode($tag) . '.zip';
-    $zipName = 'drxstore-' . ltrim($tag, 'v') . '.zip';
+    // e.g. https://github.com/prashannraj/appanpharmacy/archive/refs/tags/v2.0.0-production.zip
+    $zipUrl  = 'https://github.com/prashannraj/appanpharmacy/archive/refs/tags/' . rawurlencode($tag) . '.zip';
+    $zipName = 'appanpharmacy-' . ltrim($tag, 'v') . '.zip';
 
     // Look for a .sha256 checksum asset published alongside the release.
     // Convention: asset named like "drxstore-2.0.0.zip.sha256" or "checksums.sha256"

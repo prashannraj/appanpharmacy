@@ -14,12 +14,12 @@ function currencySymbol(): string {
     static $sym = null;
     if ($sym !== null) return $sym;
     $cfg = getSettings();
-    $raw = $cfg['currency'] ?? '&#8377;';
+    $raw = $cfg['currency'] ?? 'रu.';
     // Known safe HTML entities stored directly
-    $knownEntities = ['&#8377;','$','&euro;','&pound;','&#165;','&#8364;'];
+    $knownEntities = ['&#8377;','$','&euro;','&pound;','&#165;','&#8364;','रu.'];
     if (in_array($raw, $knownEntities, true)) { $sym = $raw; return $sym; }
     // Safe ASCII codes (new system)
-    $codeMap = ['INR'=>'&#8377;','USD'=>'$','EUR'=>'&euro;','GBP'=>'&pound;','JPY'=>'&#165;'];
+    $codeMap = ['INR'=>'&#8377;','USD'=>'$','EUR'=>'&euro;','GBP'=>'&pound;','JPY'=>'&#165;','रu.'=>'रu.'];
     if (isset($codeMap[$raw])) { $sym = $codeMap[$raw]; return $sym; }
     // Detect raw UTF-8 rupee character â‚¹ (U+20B9) and common variants
     if ($raw === "Ã¢Â‚Â¹" || $raw === 'â‚¹') { $sym = '&#8377;'; return $sym; }

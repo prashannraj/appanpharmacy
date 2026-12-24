@@ -5,14 +5,14 @@
  */
 
 if (!defined('APP_NAME'))    define('APP_NAME',    'Appan Pharmacy Management System');
-if (!defined('APP_VERSION')) define('APP_VERSION', '3.2.0');
+if (!defined('APP_VERSION')) define('APP_VERSION', '1.0.0');
 if (!defined('APP_AUTHOR'))  define('APP_AUTHOR',  'Appan Technology Pvt. Ltd.');
 if (!defined('ADMIN_EMAIL')) define('ADMIN_EMAIL', 'techappan@gmail.com');
 
 if (!defined('ROOT'))     define('ROOT',     dirname(__DIR__));
 if (!defined('DATA_DIR')) define('DATA_DIR', ROOT . '/data');
 
-if (!defined('GST_RATE'))      define('GST_RATE',      0.18);
+if (!defined('GST_RATE'))      define('GST_RATE',      0.13);
 if (!defined('LOW_QTY'))       define('LOW_QTY',       10);
 if (!defined('EXPIRY_DAYS'))   define('EXPIRY_DAYS',   90);
 if (!defined('PER_PAGE'))      define('PER_PAGE',      25);
@@ -37,7 +37,7 @@ if (!defined('STAFF_ALLOWED_PAGES')) define('STAFF_ALLOWED_PAGES', [
     'dashboard','medicines','batches','sales','sales_hist',
     'customers','invoice','view_inv','cart_add','cart_remove',
     'cart_clear','cart_setcust','finalize','get_batches',
-    'expiry','returns','patient_messages','cust_messages',
+    'expiry','returns','patient_messages',
     'purchase','view_po','import_med',
 ]);
 

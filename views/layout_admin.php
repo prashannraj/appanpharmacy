@@ -172,7 +172,7 @@ function adminHeader(string $title, string $activePage = ''): void {
     echo _navItem('logout','Sign Out','logout','');
     echo '</ul>';
 
-    echo '<div class="sb-foot">Developed with ðŸ«€ by <strong>Appan Technology Pvt. Ltd.</strong></div>';
+    echo '<div class="sb-foot">Developed by Appan Technology Pvt. Ltd.</div>';
     echo '</nav>' . "\n";
 
     // Main

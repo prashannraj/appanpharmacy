@@ -14,14 +14,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     verifyCsrf(); $act=post('action');
 
     if($act==='general'){
-        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_gst'=>post('store_gst'),'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','&#8377;'); $safe=['&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'&#8377;'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
+        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_pan_vat'=>post('store_pan_vat'),'store_gst'=>post('store_gst'),'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','&#8377;'); $safe=['&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'&#8377;'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
         // Preserve SMTP fields
         // Preserve all general fields (SMTP only updates SMTP)
         foreach(['smtp_host','smtp_port','smtp_user','smtp_pass','smtp_from','smtp_name','smtp_secure'] as $f) {
             if(isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         // Always preserve store fields when saving general
-        foreach(['store_name','store_address','store_phone','store_email','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
+        foreach(['store_name','store_address','store_phone','store_email','store_pan_vat','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
             if(!isset($data[$f]) && isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         if($db->count('settings')>0)$db->update('settings',fn($x)=>true,$data);else $db->insert('settings',$data);
@@ -59,6 +59,58 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }
         $GLOBALS['_settings_cache']=null;
         setFlash('success','SMTP settings saved.');header('Location: index.php?p=settings');exit;
+    }
+
+    // Payment Methods Configuration
+    if($act==='payment_methods'){
+        $paymentMethods = post('payment_methods', '[]');
+        $decoded = json_decode($paymentMethods, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $errors[] = 'Invalid payment methods data.';
+        } else {
+            // Encrypt sensitive credentials before storing
+            $encryptedMethods = [];
+            foreach ($decoded as $method) {
+                $encryptedMethod = $method;
+                // Encrypt secret credentials for gateway methods
+                if (isset($method['credentials']) && is_array($method['credentials'])) {
+                    foreach ($method['credentials'] as $key => $value) {
+                        if (in_array($key, ['secret_key', 'private_key', 'merchant_secret', 'api_secret']) && $value && !str_starts_with($value, 'ENC:')) {
+                            $iv = random_bytes(12);
+                            $tag = '';
+                            $enc = openssl_encrypt($value, 'aes-256-gcm', SMTP_KEY, OPENSSL_RAW_DATA, $iv, $tag, '', 16);
+                            $encryptedMethod['credentials'][$key] = 'ENC:' . base64_encode($iv . $tag . $enc);
+                        }
+                        // If value is empty but we have existing encrypted value, preserve it
+                        if (empty($value) && isset($cfg['payment_methods'])) {
+                            $existing = json_decode($cfg['payment_methods'], true);
+                            if ($existing) {
+                                foreach ($existing as $exMethod) {
+                                    if (($exMethod['id'] ?? '') === ($method['id'] ?? '') && isset($exMethod['credentials'][$key]) && str_starts_with($exMethod['credentials'][$key], 'ENC:')) {
+                                        $encryptedMethod['credentials'][$key] = $exMethod['credentials'][$key];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                $encryptedMethods[] = $encryptedMethod;
+            }
+            $data = ['payment_methods' => json_encode($encryptedMethods), 'updated_at' => date('Y-m-d H:i:s')];
+            // Preserve all other settings
+            foreach ($cfg as $k => $v) {
+                if (!isset($data[$k])) $data[$k] = $v;
+            }
+            if ($db->count('settings') > 0) {
+                $db->update('settings', fn($x) => true, $data);
+            } else {
+                $db->insert('settings', $data);
+            }
+            $GLOBALS['_settings_cache'] = null;
+            setFlash('success', 'Payment methods saved.');
+            header('Location: index.php?p=settings');
+            exit;
+        }
     }
 
     if($act==='smtp_test'){
@@ -590,13 +642,13 @@ adminHeader('Settings','settings');
           <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="store_email" value="<?=e($cfg['store_email']??'')?>"><div class="form-hint">Used for store contact &amp; notifications.</div></div>
         </div>
         <div class="form-row-2">
-          <div class="form-group"><label class="form-label">GST Number (GSTIN)</label><input class="form-control" type="text" name="store_gst" value="<?=e($cfg['store_gst']??'')?>" placeholder="15-digit GSTIN"></div>
+          <div class="form-group"><label class="form-label">PAN/VAT Registration Number</label><input class="form-control" type="text" name="store_pan_vat" value="<?=e($cfg['store_pan_vat']??'')?>" placeholder="e.g. ABCDE1234F 123456789012"></div>
         </div>
         <div class="form-row-2">
           <div class="form-group"><label class="form-label">Drug Licence (DL) Number</label><input class="form-control" type="text" name="store_dl" value="<?=e($cfg['store_dl']??'')?>" placeholder="DL No. e.g. MH-XX-12345"><div class="form-hint">Used on all invoices and purchase orders.</div></div>
           <div class="form-group"><label class="form-label">Currency</label>
             <select class="form-control" name="currency">
-              <?php $currOpts=['&#8377;'=>'&#8377; INR — Rupee','$'=>'$ USD — Dollar','&euro;'=>'&euro; EUR — Euro','&pound;'=>'&pound; GBP — Pound']; $curSym=currencySymbol();
+              <?php $currOpts=['&#8377;'=>'&#8377; INR — Rupee','रु.'=>'रु. NPR — Nepalese Rupee','$'=>'$ USD — Dollar','&euro;'=>'&euro; EUR — Euro','&pound;'=>'&pound; GBP — Pound']; $curSym=currencySymbol();
               foreach($currOpts as $sym=>$lbl):?>
               <option value="<?=e($sym)?>" <?=$curSym===$sym?'selected':''?>><?=$lbl?></option>
               <?php endforeach;?>
@@ -721,6 +773,47 @@ adminHeader('Settings','settings');
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- Payment Methods -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:middle;opacity:.6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+        Payment Methods
+      </div>
+      <?php
+      $pmCfg = json_decode($cfg['payment_methods'] ?? '[]', true);
+      $enabledCount = 0;
+      if (is_array($pmCfg)) {
+          foreach ($pmCfg as $m) if (!empty($m['enabled'])) $enabledCount++;
+      }
+      ?>
+      <?php if($enabledCount > 0):?>
+      <span class="chip chip-green" style="font-size:.68rem"><?=$enabledCount?> Enabled</span>
+      <?php else:?>
+      <span class="chip chip-orange" style="font-size:.68rem">Not Configured</span>
+      <?php endif;?>
+    </div>
+    <div class="card-body">
+      <form method="POST" id="paymentMethodsForm"><?=csrfField()?><input type="hidden" name="action" value="payment_methods">
+        <input type="hidden" name="payment_methods" id="payment_methods_json" value="<?=e($cfg['payment_methods'] ?? '[]')?>">
+        
+        <div style="font-size:.81rem;color:var(--g6);margin-bottom:12px">
+          Configure payment methods available in POS. Only enabled methods will appear at checkout.
+          Gateway credentials are encrypted at rest using AES-256-GCM.
+        </div>
+        
+        <div id="paymentMethodsContainer"></div>
+        
+        <div class="flex gap-2" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--g3)">
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Payment Methods
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -896,5 +989,6 @@ Proceed?')) return;
     });
 }
 </script>
+<script src="<?=assetUrl('admin/payment_methods.js')?>"></script>
 
 <?php adminFooter();?>

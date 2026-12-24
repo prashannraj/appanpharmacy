@@ -82,12 +82,6 @@ $cfg = getSettings();
     <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
   </form>
 
-  <div class="auth-divider" style="margin-top:18px">other portals</div>
-  <div class="flex gap-2 justify-center" style="flex-wrap:wrap">
-    <a href="index.php?p=sup_login" class="btn btn-ghost btn-sm">Supplier Login</a>
-    <a href="index.php?p=cust_login" class="btn btn-ghost btn-sm">Patient Login</a>
-  </div>
-
   <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div>
 </div>
