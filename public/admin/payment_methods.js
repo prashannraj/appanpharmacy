@@ -79,6 +79,9 @@ function togglePasswordVisibility(btn) {
 }
 
 function attachEventListeners() {
+    const form = document.getElementById('paymentMethodsForm');
+    if (form) form.addEventListener('submit', updateHiddenField);
+
     document.querySelectorAll('[id^="pm_enabled_"]').forEach(checkbox => {
         checkbox.addEventListener('change', function() {
             const methodId = this.id.replace('pm_enabled_', '');
@@ -116,9 +119,10 @@ function renderPaymentMethods() {
     let html = '';
 
     PAYMENT_METHOD_DEFINITIONS.forEach(def => {
-        const savedConfig = saved[def.id] || {};
+        const savedConfig = saved.find(method => method.id === def.id) || {};
+        const savedCredentials = savedConfig.credentials || {};
         const isEnabled = savedConfig.enabled !== undefined ? savedConfig.enabled : def.enabled;
-        const displayName = savedConfig.displayName || def.displayName;
+        const displayName = savedConfig.display_name || def.displayName;
         const isRequired = def.required === true;
 
         html += '<div class="payment-method-row" data-id="' + escapeHtml(def.id) + '">';
@@ -139,11 +143,12 @@ function renderPaymentMethods() {
                 const fieldId = 'pm_' + def.id + '_' + field.key;
                 const isSensitive = field.sensitive === true;
                 if (field.type === 'checkbox') {
-                    html += '<label class="pm-field-checkbox"><input type="checkbox" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '"><span>' + escapeHtml(field.label) + '</span></label>';
+                    html += '<label class="pm-field-checkbox"><input type="checkbox" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '"' + (savedCredentials[field.key] ? ' checked' : '') + '><span>' + escapeHtml(field.label) + '</span></label>';
                 } else if (field.type === 'number') {
-                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><input type="number" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" min="' + (field.min || '') + '" max="' + (field.max || '') + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input"></div>';
+                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><input type="number" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" min="' + (field.min || '') + '" max="' + (field.max || '') + '" value="' + escapeHtml(savedCredentials[field.key] || '') + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input"></div>';
                 } else {
-                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><div class="pm-password-wrapper"><input type="' + (isSensitive ? 'password' : 'text') + '" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input" autocomplete="off" data-sensitive="' + (isSensitive ? '1' : '0') + '">';
+                    const fieldValue = isSensitive ? '' : (savedCredentials[field.key] || '');
+                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><div class="pm-password-wrapper"><input type="' + (isSensitive ? 'password' : 'text') + '" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" value="' + escapeHtml(fieldValue) + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input" autocomplete="off" data-sensitive="' + (isSensitive ? '1' : '0') + '">';
                     if (isSensitive) {
                         html += '<button type="button" class="pm-toggle-visibility" onclick="togglePasswordVisibility(this)">👁</button><input type="hidden" name="' + escapeHtml(fieldId) + '_has_value" value="0">';
                     }
@@ -158,7 +163,7 @@ function renderPaymentMethods() {
             def.fields.forEach(field => {
                 const fieldId = 'pm_' + def.id + '_' + field.key;
                 if (field.type === 'number') {
-                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><input type="number" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input"></div>';
+                    html += '<div class="pm-field"><label for="' + escapeHtml(fieldId) + '">' + escapeHtml(field.label) + '</label><input type="number" id="' + escapeHtml(fieldId) + '" name="' + escapeHtml(fieldId) + '" value="' + escapeHtml(savedCredentials[field.key] || '') + '" placeholder="' + escapeHtml(field.placeholder || '') + '" class="pm-field-input"></div>';
                 }
             });
             html += '  </div>';
@@ -185,12 +190,14 @@ function escapeHtml(text) {
 // Utility: Get saved payment methods from the hidden JSON field
 function getSavedPaymentMethods() {
     const hiddenField = document.getElementById('payment_methods_json');
-    if (!hiddenField || !hiddenField.value) return {};
+    if (!hiddenField || !hiddenField.value) return [];
     try {
-        return JSON.parse(hiddenField.value);
+        const saved = JSON.parse(hiddenField.value);
+        if (Array.isArray(saved)) return saved;
+        return Object.entries(saved).map(([id, config]) => ({ id, ...config, display_name: config.display_name || config.displayName, credentials: config.credentials || {} }));
     } catch (e) {
         console.error('Failed to parse saved payment methods:', e);
-        return {};
+        return [];
     }
 }
 
@@ -198,16 +205,29 @@ function getSavedPaymentMethods() {
 function updateHiddenField() {
     const hiddenField = document.getElementById('payment_methods_json');
     if (!hiddenField) return;
-    const config = {};
-    PAYMENT_METHOD_DEFINITIONS.forEach(def => {
+    const saved = getSavedPaymentMethods();
+    const config = PAYMENT_METHOD_DEFINITIONS.map(def => {
+        const savedMethod = saved.find(method => method.id === def.id) || {};
+        const credentials = { ...(savedMethod.credentials || {}) };
+        def.fields.forEach(field => {
+            const input = document.getElementById('pm_' + def.id + '_' + field.key);
+            if (!input) return;
+            if (field.type === 'checkbox') {
+                credentials[field.key] = input.checked;
+            } else if (input.value !== '') {
+                credentials[field.key] = input.value;
+            }
+        });
         const enabledEl = document.getElementById('pm_enabled_' + def.id);
         const displayNameEl = document.getElementById('pm_display_' + def.id);
-        if (enabledEl || displayNameEl) {
-            config[def.id] = {
-                enabled: enabledEl ? enabledEl.checked : def.enabled,
-                displayName: displayNameEl ? displayNameEl.value.trim() : def.displayName
-            };
-        }
+        return {
+            id: def.id,
+            name: def.name,
+            type: def.type,
+            enabled: enabledEl ? enabledEl.checked : def.enabled,
+            display_name: displayNameEl ? displayNameEl.value.trim() : def.displayName,
+            credentials
+        };
     });
     hiddenField.value = JSON.stringify(config);
 }

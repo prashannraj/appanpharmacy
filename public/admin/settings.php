@@ -989,6 +989,6 @@ Proceed?')) return;
     });
 }
 </script>
-<script src="<?=assetUrl('admin/payment_methods.js')?>"></script>
+<script src="<?=assetUrl('public/admin/payment_methods.js')?>"></script>
 
 <?php adminFooter();?>
