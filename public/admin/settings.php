@@ -777,6 +777,9 @@ adminHeader('Settings','settings');
   </div>
 
   <!-- Payment Methods -->
+  <style>
+    .pm-groups{display:grid;gap:18px}.pm-group-title{font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--g6);margin:0 0 8px}.pm-group-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pm-card{min-width:0;border:1px solid var(--g3);border-radius:var(--rl);padding:12px;background:#fff}.pm-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.pm-card-name{font-size:.9rem;font-weight:650;color:var(--navy)}.pm-card-desc{font-size:.76rem;color:var(--g6);margin-top:3px;line-height:1.4}.pm-card-status{font-size:.7rem;font-weight:650;border-radius:999px;padding:3px 8px;white-space:nowrap}.pm-card-status.is-on{background:#e8f6ee;color:#16733a}.pm-card-status.is-off{background:var(--g1);color:var(--g6)}.pm-enable-control{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:.78rem;font-weight:600;color:var(--navy);cursor:pointer}.pm-enable-control input{width:17px;height:17px;margin:0;accent-color:var(--teal)}.pm-display-wrap{margin-top:10px}.pm-display-wrap .form-label,.pm-fields-label{font-size:.72rem;margin-bottom:4px}.pm-fields-label{font-weight:650;color:var(--navy);margin:10px 0 7px}.pm-card .pm-gateway-fields,.pm-card .pm-manual-fields{padding-top:9px;border-top:1px solid var(--g2);margin-top:9px}.pm-card .pm-field{margin-bottom:8px}.pm-card .pm-field:last-child{margin-bottom:0}.pm-card .pm-field-checkbox{font-size:.78rem}.pm-save-row{margin-top:16px;padding-top:14px;border-top:1px solid var(--g3)}@media(max-width:700px){.pm-group-cards{grid-template-columns:1fr}.pm-card-top{gap:8px}}
+  </style>
   <div class="card">
     <div class="card-hdr">
       <div class="card-title">
@@ -800,14 +803,13 @@ adminHeader('Settings','settings');
       <form method="POST" id="paymentMethodsForm"><?=csrfField()?><input type="hidden" name="action" value="payment_methods">
         <input type="hidden" name="payment_methods" id="payment_methods_json" value="<?=e($cfg['payment_methods'] ?? '[]')?>">
         
-        <div style="font-size:.81rem;color:var(--g6);margin-bottom:12px">
-          Configure payment methods available in POS. Only enabled methods will appear at checkout.
-          Gateway credentials are encrypted at rest using AES-256-GCM.
+        <div style="font-size:.81rem;color:var(--g6);margin-bottom:14px;line-height:1.5">
+          Enable the payment options staff can select in POS. Gateway credentials are encrypted when saved; this screen does not process payments.
         </div>
         
         <div id="paymentMethodsContainer"></div>
         
-        <div class="flex gap-2" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--g3)">
+        <div class="flex gap-2 pm-save-row">
           <button type="submit" class="btn btn-primary">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             Save Payment Methods

@@ -8,7 +8,7 @@ const PAYMENT_METHOD_DEFINITIONS = [
         name: 'Cash',
         type: 'manual',
         enabled: true,
-        required: true,
+        required: false,
         displayName: 'Cash',
         fields: []
     },
@@ -87,10 +87,14 @@ function attachEventListeners() {
             const methodId = this.id.replace('pm_enabled_', '');
             const gatewayFields = document.querySelector('.payment-method-row[data-id="' + methodId + '"] .pm-gateway-fields');
             const manualFields = document.querySelector('.payment-method-row[data-id="' + methodId + '"] .pm-manual-fields');
-            const displayInput = document.getElementById('pm_display_' + methodId);
             if (gatewayFields) gatewayFields.style.display = this.checked ? 'block' : 'none';
             if (manualFields) manualFields.style.display = this.checked ? 'block' : 'none';
-            if (displayInput) displayInput.disabled = !this.checked;
+            const status = document.getElementById('pm_status_' + methodId);
+            if (status) {
+                status.textContent = this.checked ? 'Enabled' : 'Disabled';
+                status.classList.toggle('is-on', this.checked);
+                status.classList.toggle('is-off', !this.checked);
+            }
             updateHiddenField();
         });
     });
@@ -116,29 +120,26 @@ function renderPaymentMethods() {
     if (!container) return;
 
     const saved = getSavedPaymentMethods();
-    let html = '';
-
-    PAYMENT_METHOD_DEFINITIONS.forEach(def => {
+    const descriptions = {
+        cash: 'Record an in-person cash payment.',
+        fonepay: 'Record a Fonepay QR payment reference.',
+        esewa: 'Record an eSewa transaction reference.',
+        khalti: 'Record a Khalti transaction reference.',
+        credit: 'Record a customer balance to be paid later.'
+    };
+    const renderMethod = def => {
         const savedConfig = saved.find(method => method.id === def.id) || {};
         const savedCredentials = savedConfig.credentials || {};
         const isEnabled = savedConfig.enabled !== undefined ? savedConfig.enabled : def.enabled;
         const displayName = savedConfig.display_name || def.displayName;
-        const isRequired = def.required === true;
-
-        html += '<div class="payment-method-row" data-id="' + escapeHtml(def.id) + '">';
-        html += '  <div class="pm-header">';
-        html += '    <label class="pm-checkbox-label">';
-        html += '      <input type="checkbox" id="pm_enabled_' + escapeHtml(def.id) + '" name="pm_enabled_' + escapeHtml(def.id) + '"' + (isEnabled ? ' checked' : '') + (isRequired ? ' disabled' : '') + '>';
-        html += '      <span class="pm-name">' + escapeHtml(def.name) + '</span>';
-        html += '    </label>';
-        html += '    <input type="text" id="pm_display_' + escapeHtml(def.id) + '" name="pm_display_' + escapeHtml(def.id) + '" value="' + escapeHtml(displayName) + '" placeholder="Display name" class="pm-display-input"' + (isRequired ? ' readonly' : '') + '>';
-        if (isRequired) {
-            html += '    <span class="pm-badge required">Required</span>';
-        }
-        html += '  </div>';
+        let html = '<div class="pm-card payment-method-row" data-id="' + escapeHtml(def.id) + '">';
+        html += '<div class="pm-card-top"><div><div class="pm-card-name">' + escapeHtml(def.name) + '</div><div class="pm-card-desc">' + escapeHtml(descriptions[def.id]) + '</div></div>';
+        html += '<span class="pm-card-status ' + (isEnabled ? 'is-on' : 'is-off') + '" id="pm_status_' + escapeHtml(def.id) + '">' + (isEnabled ? 'Enabled' : 'Disabled') + '</span></div>';
+        html += '<label class="pm-enable-control"><input type="checkbox" id="pm_enabled_' + escapeHtml(def.id) + '" name="pm_enabled_' + escapeHtml(def.id) + '"' + (isEnabled ? ' checked' : '') + '><span>Enable in POS</span></label>';
+        html += '<div class="pm-display-wrap"><label class="form-label" for="pm_display_' + escapeHtml(def.id) + '">POS display name</label><input type="text" id="pm_display_' + escapeHtml(def.id) + '" name="pm_display_' + escapeHtml(def.id) + '" value="' + escapeHtml(displayName) + '" placeholder="Display name" class="form-control pm-display-input"></div>';
 
         if (def.type === 'gateway' && def.fields && def.fields.length > 0) {
-            html += '  <div class="pm-gateway-fields" style="display: ' + (isEnabled ? 'block' : 'none') + ';">';
+            html += '<div class="pm-gateway-fields" style="display: ' + (isEnabled ? 'block' : 'none') + ';"><div class="pm-fields-label">Gateway details</div>';
             def.fields.forEach(field => {
                 const fieldId = 'pm_' + def.id + '_' + field.key;
                 const isSensitive = field.sensitive === true;
@@ -159,7 +160,7 @@ function renderPaymentMethods() {
         }
 
         if (def.type === 'manual' && def.fields && def.fields.length > 0) {
-            html += '  <div class="pm-manual-fields" style="display: ' + (isEnabled ? 'block' : 'none') + ';">';
+            html += '<div class="pm-manual-fields" style="display: ' + (isEnabled ? 'block' : 'none') + ';"><div class="pm-fields-label">Payment details</div>';
             def.fields.forEach(field => {
                 const fieldId = 'pm_' + def.id + '_' + field.key;
                 if (field.type === 'number') {
@@ -169,8 +170,13 @@ function renderPaymentMethods() {
             html += '  </div>';
         }
 
-        html += '</div>';
-    });
+        return html + '</div>';
+    };
+
+    const manualMethods = PAYMENT_METHOD_DEFINITIONS.filter(def => def.type === 'manual');
+    const gatewayMethods = PAYMENT_METHOD_DEFINITIONS.filter(def => def.type === 'gateway');
+    let html = '<div class="pm-groups"><section><h3 class="pm-group-title">Manual payment methods</h3><div class="pm-group-cards">' + manualMethods.map(renderMethod).join('') + '</div></section>';
+    html += '<section><h3 class="pm-group-title">Gateway payment methods</h3><div class="pm-group-cards">' + gatewayMethods.map(renderMethod).join('') + '</div></section></div>';
 
     container.innerHTML = html;
     attachEventListeners();
