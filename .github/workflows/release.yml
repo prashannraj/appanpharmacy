@@ -1,93 +1,75 @@
-name: Appan Pharmacy Release
+name: Appan Pharmacy Web Release
 
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
+
+permissions:
+  contents: write
 
 jobs:
-  build-release:
-    name: Build Release Packages
+  build-web-release:
+    name: Build and Publish Web Release
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: write
-      packages: read
-
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.0'
+          php-version: "8.1"
+          extensions: zip
+          coverage: none
 
-      - name: Validate release version
+      - name: Validate release tag
+        shell: bash
         run: |
-          TAG=${GITHUB_REF#refs/tags/}
-          echo "Release version: $TAG"
-          if [ -z "$TAG" ]; then
-            echo "::error ::No version tag found"
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+){1,3}([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag: $TAG"
             exit 1
           fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
-      - name: Prepare Web Production Package
+      - name: Check PHP syntax
+        run: php -l build_web_zip.php
+
+      - name: Build production Web ZIP
         run: |
-          cd appanpharmacy
-          php build_web_zip.php
-          echo "Web ZIP prepared successfully"
+          mkdir -p dist
+          php build_web_zip.php "$RELEASE_TAG" dist
+          test -s "dist/appanpharmacy-web-${RELEASE_TAG}.zip"
 
-      - name: Prepare SHA256 Checksum
+      - name: Generate and verify SHA256 checksum
+        shell: bash
         run: |
-          cd appanpharmacy
-          HASH=$(sha256sum appanpharmacy-web-v1.0.0.zip | cut -d' ' -f1)
-          echo "$HASH  appanpharmacy-web-v1.0.0.zip" > SHA256SUMS.txt
-          echo "SHA256SUMS.txt generated: $HASH"
+          cd dist
+          ZIP_NAME="appanpharmacy-web-${RELEASE_TAG}.zip"
+          sha256sum "$ZIP_NAME" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
 
-      - name: Upload Release Assets
-        uses: softprops/action-gh-release@v1
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: "Appan Pharmacy v${{ github.ref_name }} Release"
+          name: Appan Pharmacy ${{ github.ref_name }}
+          fail_on_unmatched_files: true
           files: |
-            appanpharmacy-web-v1.0.0.zip
-            SHA256SUMS.txt
-
-      - name: Verify Release Assets
-        run: |
-          cd appanpharmacy
-          if [ ! -f appanpharmacy-web-v1.0.0.zip ]; then
-            echo "::error ::Web ZIP not found"
-            exit 1
-          fi
-          if [ ! -f SHA256SUMS.txt ]; then
-            echo "::error ::SHA256SUMS.txt not found"
-            exit 1
-          fi
-          echo "Release assets verified successfully"
-
-      - name: Publish Release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: "Appan Pharmacy v${{ github.ref_name }} Release"
-          files: |
-            appanpharmacy-web-v1.0.0.zip
-            SHA256SUMS.txt
+            dist/appanpharmacy-web-${{ github.ref_name }}.zip
+            dist/SHA256SUMS.txt
           body: |
-            ## Appan Pharmacy Management System v1.0.0
+            ## Appan Pharmacy Management System ${{ github.ref_name }}
 
-            **Web ZIP Installation:**
-            - Download and extract the web ZIP to your hosting environment
-            - Follow the setup wizard at `index.php?p=setup`
-            - Full documentation: [README.md](README.md)
+            ### Web Installation
+            1. Download `appanpharmacy-web-${{ github.ref_name }}.zip`.
+            2. Extract the package into your hosting web root.
+            3. Ensure the `data/` directory is writable by PHP.
+            4. Open `index.php?p=setup` to complete the installation wizard.
 
-            **SHA256 Checksum Verification:**
-            - The package integrity is verified using the SHA256SUMS.txt file
+            ### Package Integrity
+            Verify the downloaded ZIP using `SHA256SUMS.txt`.
 
-            ---
-            *Appan Pharmacy Management System - Open Source Edition*
-            *Developed by Appan Technology Pvt. Ltd.*
+            **Developed by Appan Technology Pvt. Ltd.**
