@@ -12,6 +12,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $su=$db->findOne('supplier_users',fn($u)=>strtolower($u['username']??'')===strtolower($uname)&&($u['active']??true));
         if($su&&password_verify($pw,$su['password']??'')){
             clearAttempts($ctx); session_regenerate_id(true);
+            unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role'], $_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']);
             $_SESSION['supplier_id']=$su['id']; $_SESSION['supplier_name']=$su['username'];
             $sup=$db->findOne('suppliers',fn($s)=>$s['id']===$su['supplier_id']);
             $_SESSION['supplier_company']=$sup['name']??'Supplier';
@@ -40,6 +41,6 @@ $cfg=getSettings();
   </form>
   <div class="auth-divider" style="margin-top:16px">other portals</div>
   <div class="flex gap-2 justify-center flex-wrap"><a href="index.php?p=login" class="btn btn-ghost btn-sm">Admin</a><a href="index.php?p=cust_login" class="btn btn-ghost btn-sm">Patient</a></div>
-  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
+  <div class="auth-footer">Developed &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div></div>
 <script src="<?= assetUrl('assets/js/app.js') ?>"></script></body></html>

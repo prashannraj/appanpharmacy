@@ -258,18 +258,21 @@ function startSession(): void {
 
 function requireAdmin(): void {
     startSession();
-    if (
-        empty($_SESSION['admin_id']) ||
-        ($_SESSION['admin_role'] ?? '') !== 'admin'
-    ) {
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id']) || ($_SESSION['admin_role'] ?? '') !== 'admin') {
         header('Location: index.php?p=login');
         exit;
     }
+    global $db;
+    $user = $db->findOne('users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['admin_id'] && ($u['role'] ?? '') === 'admin' && ($u['active'] ?? true));
+    if (!$user) { unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role']); header('Location: index.php?p=login'); exit; }
 }
 
 function requireStaff(): void {
     startSession();
-    if (empty($_SESSION['admin_id'])) { header('Location: index.php?p=login'); exit; }
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id'])) { header('Location: index.php?p=login'); exit; }
+    global $db;
+    $user = $db->findOne('users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['admin_id'] && in_array($u['role'] ?? '', ['admin', 'staff'], true) && ($u['active'] ?? true));
+    if (!$user || ($user['role'] ?? '') !== ($_SESSION['admin_role'] ?? '')) { unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role']); header('Location: index.php?p=login'); exit; }
     // Check staff page permissions
     if (($_SESSION['admin_role'] ?? '') === 'staff') {
         $p = get('p', '');
@@ -280,8 +283,21 @@ function requireStaff(): void {
     }
 }
 
-function requireSupplier(): void { startSession(); if (empty($_SESSION['supplier_id'])) { header('Location: index.php?p=sup_login'); exit; } }
-function requireCustomer(): void { startSession(); if (empty($_SESSION['cust_id']))     { header('Location: index.php?p=cust_login');exit; } }
+function requireSupplier(): void {
+    startSession();
+    if (empty($_SESSION['supplier_id']) || !empty($_SESSION['admin_id']) || !empty($_SESSION['cust_id'])) { header('Location: index.php?p=sup_login'); exit; }
+    global $db;
+    $account = $db->findOne('supplier_users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['supplier_id'] && ($u['active'] ?? true));
+    $supplier = $account ? $db->findOne('suppliers', fn($s) => (int)($s['id'] ?? 0) === (int)($account['supplier_id'] ?? 0)) : null;
+    if (!$account || !$supplier) { unset($_SESSION['supplier_id'], $_SESSION['supplier_name'], $_SESSION['supplier_company']); header('Location: index.php?p=sup_login'); exit; }
+}
+function requireCustomer(): void {
+    startSession();
+    if (empty($_SESSION['cust_id']) || !empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id'])) { header('Location: index.php?p=cust_login'); exit; }
+    global $db;
+    $customer = $db->findOne('customers', fn($c) => (int)($c['id'] ?? 0) === (int)$_SESSION['cust_id'] && ($c['active'] ?? true) && !empty($c['verified']));
+    if (!$customer) { unset($_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']); header('Location: index.php?p=cust_login'); exit; }
+}
 
 function isAdmin(): bool  { return ($_SESSION['admin_role'] ?? '') === 'admin'; }
 function isStaff(): bool  { return ($_SESSION['admin_role'] ?? '') === 'staff'; }

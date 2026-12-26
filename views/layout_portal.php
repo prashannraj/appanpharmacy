@@ -63,7 +63,7 @@ function portalHeader(string $title, string $type, string $activePage, array $na
         $lbl  = htmlspecialchars($info['label'], ENT_QUOTES);
         echo '<li><a href="index.php?p=' . $page . '" class="' . $cls . '">' . $icon . $lbl . '</a></li>' . "\n";
     }
-    echo '<li><a href="index.php?p=logout" data-confirm="Sign out?">' . _portalNavIcon('logout') . 'Sign Out</a></li>' . "\n";
+    echo '<li><form method="POST" action="index.php?p=logout" onsubmit="return confirm(\'Sign out of Appan Pharmacy?\')">' . csrfField() . '<button type="submit" class="sb-nav-action">' . _portalNavIcon('logout') . 'Sign Out</button></form></li>' . "\n";
     echo '</ul>';
     echo '<div class="sb-foot">Developed by <strong>Appan Technology Pvt. Ltd.</strong></div>';
     echo '</nav>' . "\n";
