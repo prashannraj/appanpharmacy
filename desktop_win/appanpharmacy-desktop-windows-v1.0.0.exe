@@ -1,0 +1,82 @@
+@echo off
+title Appan Pharmacy Management System - Windows Installer
+cls
+echo ==========================================
+echo Appan Pharmacy Management System Installer
+echo Version 1.0.0
+echo ==========================================
+echo.
+
+:: Ask for installation directory
+set /P INSTALL_DIR="Enter installation directory (default: C:\Program Files\AppanPharmacy): "
+if "%INSTALL_DIR%"=="" set INSTALL_DIR="C:\Program Files\AppanPharmacy"
+
+echo.
+echo Installing to: %INSTALL_DIR%
+echo.
+
+:: Create installation directory
+if not exist "%INSTALL_DIR%" (
+    mkdir "%INSTALL_DIR%"
+)
+
+:: Copy application files
+echo Copying application files...
+xcopy "assets" "%INSTALL_DIR%\assets" /y /i /e >nul
+xcopy "config" "%INSTALL_DIR%\config" /y /i /e >nul
+xcopy "data" "%INSTALL_DIR%\data" /y /i /e >nul
+xcopy "helpers" "%INSTALL_DIR%\helpers" /y /i /e >nul
+xcopy "index.php" "%INSTALL_DIR%\index.php" /y >nul
+xcopy "launcher.bat" "%INSTALL_DIR%\launcher.bat" /y >nul
+xcopy "LICENSE" "%INSTALL_DIR%\LICENSE" /y >nul
+xcopy "nginx.conf.example" "%INSTALL_DIR%\nginx.conf.example" /y >nul
+xcopy "php.exe" "%INSTALL_DIR%\php.exe" /y >nul
+xcopy "php.ini" "%INSTALL_DIR%\php.ini" /y >nul
+xcopy "public" "%INSTALL_DIR%\public" /y /i /e >nul
+xcopy "views" "%INSTALL_DIR\views" /y /i /e >nul
+xcopy "README.md" "%INSTALL_DIR%\README.md" /y >nul
+xcopy "SECURITY.md" "%INSTALL_DIR%\SECURITY.md" /y >nul
+xcopy "CHANGELOG.md" "%INSTALL_DIR%\CHANGELOG.md" /y >nul
+
+:: Create desktop shortcut
+echo.
+echo Creating desktop shortcut...
+set DESKTOP=%USERPROFILE%\Desktop
+if not exist "%DESKTOP%" set DESKTOP=%ALLUSERSPROFILE%\Desktop
+
+if exist "%DESKTOP%" (
+    echo Creating shortcut on desktop...
+    echo @echo off > "%DESKTOP%\Appan Pharmacy Management System.lnk"
+    echo cd /d "%INSTALL_DIR%" >> "%DESKTOP%\Appan Pharmacy Management System.lnk"
+    echo "%INSTALL_DIR%\launcher.bat" >> "%DESKTOP%\Appan Pharmacy Management System.lnk"
+    echo echo Appan Pharmacy Management System launched successfully. >> "%DESKTOP%\Appan Pharmacy Management System.lnk"
+)
+
+:: Create Start Menu shortcut
+echo.
+echo Creating Start Menu shortcut...
+set START_MENU=%APPDATA%\Microsoft\Windows\Start Menu\Programs
+if not exist "%START_MENU%" mkdir "%START_MENU%"
+
+if exist "%START_MENU%" (
+    echo Creating Start Menu shortcut...
+    echo @echo off > "%START_MENU%\Appan Pharmacy Management System.lnk"
+    echo cd /d "%INSTALL_DIR%" >> "%START_MENU%\Appan Pharmacy Management System.lnk"
+    echo "%INSTALL_DIR%\launcher.bat" >> "%START_MENU%\Appan Pharmacy Management System.lnk"
+)
+
+:: Final message
+echo.
+echo ==========================================
+echo Installation complete!
+echo.
+echo Application installed to: %INSTALL_DIR%
+echo Desktop shortcut created: %DESKTOP%\Appan Pharmacy Management System.lnk
+echo Start Menu shortcut: %START_MENU%\Appan Pharmacy Management System.lnk
+echo.
+echo The application will start a local PHP web server on port 8345 (or available port).
+echo Open your browser to: http://127.0.0.1:8345/
+echo.
+echo To uninstall, simply delete the installation directory and its shortcuts.
+echo ==========================================
+timeout /t 10 /nobreak >nul

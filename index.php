@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * Appan Pharmacy Management System v3.2.0 - Front Controller
+ * Appan Pharmacy Management System v1.0.0 - Front Controller
  * Works from root OR any subdirectory (Appan Pharmacy Management System, webroot, etc.)
  * Developed by Appan Technology Pvt. Ltd.
  */

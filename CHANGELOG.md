@@ -4,7 +4,7 @@ All notable changes to Appan Pharmacy Management System are documented here.
 
 ---
 
-## [3.2.0] - 2026-11-30
+## [1.0.0] - 2026-11-30
 
 ### Security Fixes
 
