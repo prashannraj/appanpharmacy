@@ -6,19 +6,7 @@ if(!isset($_SESSION['cart'])) $_SESSION['cart']=[];
 $medicines=$db->table('medicines'); usort($medicines,fn($a,$b)=>strcasecmp($a['name'],$b['name']));
 $customers=$db->table('customers'); usort($customers,fn($a,$b)=>strcasecmp($a['name'],$b['name']));
 $discounts=$db->find('discounts',fn($d)=>($d['active']??false));
-// Calculate cart totals using per-medicine GST
-$cartSub=0; $cartGst=0;
-$medMapS=[]; foreach($db->table('medicines') as $m) $medMapS[$m['id']]=$m;
-foreach($_SESSION['cart'] as $ci){
-    $med=$medMapS[$ci['medicine_id']??0]??null;
-    $gPct=(float)($med['gst_percent']??18);
-    $inclAmt=(float)$ci['price']; // MRP×qty, GST inclusive
-    $base=round($inclAmt/(1+$gPct/100),2);
-    $cartSub += $base;
-    $cartGst += round($inclAmt-$base,2);
-}
-$cartSub=round($cartSub,2); $cartGst=round($cartGst,2);
-// cartTotal = sum of inclusive prices (what customer pays)
+// MRP remains the customer price; VAT is separated only for registered stores.
 $cartTotal=0; foreach($_SESSION['cart'] as $ci) $cartTotal+=(float)$ci['price']; $cartTotal=round($cartTotal,2);
 // Persist discount in session
 if(getInt('discount_id')!==0)$_SESSION['cart_disc']=getInt('discount_id');
@@ -35,6 +23,9 @@ if($selDisc){
     }else{unset($_SESSION['cart_disc']);}
 }
 $finalTotal=max(0,$cartTotal-$discAmt);
+$medMapS=[]; foreach($db->table('medicines') as $m) $medMapS[$m['id']]=$m;
+$cartTax=saleVatBreakdown($_SESSION['cart'],$medMapS,vatRegistered($cfg),$discAmt);
+$cartSub=$cartTax['subtotal']; $cartVat=$cartTax['vat'];
 adminHeader('New Sale / POS','sales');
 ?>
 <div class="page-hdr"><div><div class="page-title">New Sale — POS</div><div class="page-sub"><?=date('d M Y, h:i A')?></div></div>
@@ -175,15 +166,15 @@ adminHeader('New Sale / POS','sales');
     }
   ?>
   <div class="cart-row">
-    <div style="flex:1;min-width:0"><div class="cart-name truncate"><?=e($item['name'])?></div><div class="cart-sub"><?=$cartSub_line?></div></div>
+    <div style="flex:1;min-width:0"><div class="cart-name truncate"><?=e($item['name'])?></div><?php if(vatRegistered($cfg)):$lineVatClass=medicineVatClass($medMapS[$item['medicine_id']??0]??[]);?><div class="cart-sub"><?=e($lineVatClass==='exempt_medicine'?'VAT Exempt':($lineVatClass==='taxable_13'?'VAT Taxable — 13%':'Not Classified / Needs Review'))?></div><?php endif;?><div class="cart-sub"><?=$cartSub_line?></div></div>
     <div class="fw-600 text-sm" style="white-space:nowrap"><?=money($item['price'])?></div>
     <a href="index.php?p=cart_remove&idx=<?=$i?>" class="btn btn-danger btn-sm" style="margin-left:4px">Remove</a>
   </div>
   <?php endforeach;?>
   <div class="cart-tots">
     <div class="cart-tot-row"><span>Subtotal</span><span><?=money($cartSub)?></span></div>
-    <div class="cart-tot-row"><span>GST</span><span><?=money($cartGst)?></span></div>
-    <?php if($discAmt>0):?><div class="cart-tot-row" style="color:var(--green)"><span>Discount</span><span>-<?=money($discAmt)?></span></div><?php endif;?>
+    <?php if($cartVat>0):?><div class="cart-tot-row"><span>VAT Amount</span><span><?=money($cartVat)?></span></div><?php endif;?>
+    <?php if($discAmt>0):?><div class="cart-tot-row" style="color:var(--green)"><span>Discount applied</span><span><?=money($discAmt)?></span></div><?php endif;?>
     <div class="cart-tot-row grand"><span>Total</span><span><?=money($finalTotal)?></span></div>
   </div>
   <div style="padding:12px">

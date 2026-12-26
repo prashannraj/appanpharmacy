@@ -103,7 +103,7 @@ class Mailer {
             $send("EHLO {$ehloHost}");
             $r = $recv();
 
-            // STARTTLS upgrade â€” only when secure=tls and server advertises it.
+            // STARTTLS upgrade - only when secure=tls and server advertises it.
             // secure=ssl already uses a wrapped connection above (no STARTTLS needed).
             // secure=none skips encryption entirely (plain SMTP, not recommended).
             if ($secure === 'tls' && strpos($r, 'STARTTLS') !== false) {
@@ -189,7 +189,7 @@ class Mailer {
 }
 
 /**
- * Global sendMail helper â€” uses SMTP if configured
+ * Global sendMail helper ? uses SMTP if configured
  */
 function sendMail(string $to, string $subject, string $htmlBody): bool {
     return Mailer::fromSettings()->send($to, $subject, $htmlBody);

@@ -29,13 +29,13 @@ startSession();
 
 $p = preg_replace('/[^a-z0-9_]/', '', get('p', ''));
 
-// â”€â”€ Setup guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+//  Setup guard
 // Check settings table exists AND has a row (not just table present but empty)
 $setupDone = false;
 try {
     $setupDone = $db->count('settings') > 0;
 } catch (Exception $e) {
-    // Table might not exist yet â€” treat as not set up
+    // Table might not exist yet - treat as not set up
     $setupDone = false;
 }
 
@@ -53,11 +53,18 @@ if (!$setupDone && $p !== 'setup' && $p !== 'login' && $p !== 'logout') {
 
 // Logout
 if ($p === 'logout') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit('Method Not Allowed');
+    }
+    verifyCsrf();
+    $loginRoute = !empty($_SESSION['supplier_id']) ? 'sup_login' : (!empty($_SESSION['cust_id']) ? 'cust_login' : 'login');
     $pr = session_get_cookie_params();
     setcookie(session_name(), '', time() - 42000, $pr['path'], $pr['domain'], $pr['secure'], $pr['httponly']);
     $_SESSION = [];
     session_destroy();
-    header('Location: index.php?p=login');
+    header('Location: index.php?p=' . $loginRoute);
     ob_end_flush();
     exit;
 }
@@ -66,6 +73,20 @@ if ($p === 'logout') {
 $routes = [
     'setup'       => 'setup/wizard',
     'login'       => 'admin/login',
+    'sup_login'   => 'supplier/login',
+    'cust_login'  => 'customer/login',
+    'cust_reg'    => 'customer/register',
+    'resend_verify' => 'customer/resend_verify',
+    'verify'      => 'customer/verify',
+    'sup_dash'    => 'supplier/dashboard',
+    'sup_orders'  => 'supplier/orders',
+    'sup_profile' => 'supplier/profile',
+    'sup_contact' => 'supplier/contact',
+    'cust_dash'   => 'customer/dashboard',
+    'cust_orders' => 'customer/orders',
+    'cust_profile'=> 'customer/profile',
+    'cust_messages'=> 'customer/messages',
+    'cust_return' => 'customer/return_request',
     // Admin
     'dashboard'   => 'admin/dashboard',
     'medicines'   => 'admin/medicines',
@@ -109,13 +130,18 @@ $routes = [
 
 // Default routing
 if ($p === '') {
-    // Clear obsolete supplier/customer portal sessions - they are no longer supported
-    if (!empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id'])) {
-        unset($_SESSION['supplier_id'], $_SESSION['supplier_company']);
-        unset($_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']);
-    }
     if (!empty($_SESSION['admin_id'])) {
         header('Location: index.php?p=dashboard');
+        ob_end_flush();
+        exit;
+    }
+    if (!empty($_SESSION['supplier_id'])) {
+        header('Location: index.php?p=sup_dash');
+        ob_end_flush();
+        exit;
+    }
+    if (!empty($_SESSION['cust_id'])) {
+        header('Location: index.php?p=cust_dash');
         ob_end_flush();
         exit;
     }

@@ -1,5 +1,5 @@
 ﻿-- ============================================================
--- Appan Pharmacy Management System v3.2.0 â€” Full MySQL Schema
+-- Appan Pharmacy Management System v3.2.0 - Full MySQL Schema
 -- Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
 -- Auto-generated from MySQLDB::tableSchema()
 -- Run this to create all tables on a fresh database.
@@ -8,16 +8,18 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- â”€â”€ Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Settings
 CREATE TABLE IF NOT EXISTS `settings` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `store_name` VARCHAR(255),
   `store_address` TEXT,
   `store_phone` VARCHAR(50),
   `store_email` VARCHAR(255),
+  `store_pan_vat` VARCHAR(50),
   `store_gst` VARCHAR(50),
+  `vat_registration_status` VARCHAR(20) DEFAULT 'pan_only',
   `store_dl` VARCHAR(50),
-  `currency` VARCHAR(20) DEFAULT '&#8377;',
+  `currency` VARCHAR(20) DEFAULT 'NPR',
   `low_qty` INT DEFAULT 10,
   `expiry_days` INT DEFAULT 90,
   `smtp_host` VARCHAR(255),
@@ -34,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `settings` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Users â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Users
 CREATE TABLE IF NOT EXISTS `users` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(255),
@@ -49,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Medicines â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Medicines
 CREATE TABLE IF NOT EXISTS `medicines` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(255),
@@ -58,21 +60,22 @@ CREATE TABLE IF NOT EXISTS `medicines` (
   `category` VARCHAR(100),
   `custom_category` VARCHAR(100),
   `hsn_code` VARCHAR(50),
-  `gst_percent` DECIMAL(5,2) DEFAULT 12,
+  `gst_percent` DECIMAL(5,2) DEFAULT NULL,
+  `vat_classification` VARCHAR(30) DEFAULT 'unclassified',
   `description` TEXT,
   `rack_location` VARCHAR(100),
   `updated_at` DATETIME,
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Categories
 CREATE TABLE IF NOT EXISTS `categories` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(100),
   `type` VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Batches â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Batches
 CREATE TABLE IF NOT EXISTS `batches` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `medicine_id` INT,
@@ -89,7 +92,7 @@ CREATE TABLE IF NOT EXISTS `batches` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ v3.1.0 migration: run this block when upgrading from v3.0.x â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  v3.1.0 migration: run this block when upgrading from v3.0.x
 -- MySQLDB::migrate() handles these automatically on boot.
 -- For manual upgrades or external tools, run these statements once:
 ALTER TABLE `batches` MODIFY COLUMN `mrp` DECIMAL(10,4);
@@ -98,10 +101,10 @@ ALTER TABLE `batches` ADD COLUMN IF NOT EXISTS `packing_type` VARCHAR(50);
 ALTER TABLE `sales_items` MODIFY COLUMN `mrp` DECIMAL(10,4);
 ALTER TABLE `po_items` MODIFY COLUMN `mrp` DECIMAL(10,4);
 
--- â”€â”€ v3.1.1 migration: run this block when upgrading from v3.1.0 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  v3.1.1 migration: run this block when upgrading from v3.1.0
 ALTER TABLE `batches` MODIFY COLUMN `purchase_price` DECIMAL(10,4);
 
--- â”€â”€ Suppliers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Suppliers
 CREATE TABLE IF NOT EXISTS `suppliers` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(255),
@@ -115,7 +118,7 @@ CREATE TABLE IF NOT EXISTS `suppliers` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Supplier Users â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Supplier Users
 CREATE TABLE IF NOT EXISTS `supplier_users` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `supplier_id` INT,
@@ -131,7 +134,7 @@ CREATE TABLE IF NOT EXISTS `supplier_users` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Customers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Customers
 CREATE TABLE IF NOT EXISTS `customers` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(255),
@@ -150,13 +153,14 @@ CREATE TABLE IF NOT EXISTS `customers` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Sales â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Sales
 CREATE TABLE IF NOT EXISTS `sales` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `customer_id` INT,
   `sale_date` DATE,
   `total_amount` DECIMAL(12,2),
   `gst_amount` DECIMAL(12,2),
+  `vat_amount` DECIMAL(12,2) DEFAULT NULL,
   `discount_amount` DECIMAL(12,2),
   `discount_id` INT,
   `grand_total` DECIMAL(12,2),
@@ -175,7 +179,7 @@ CREATE TABLE IF NOT EXISTS `sales` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Sales Items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Sales Items
 CREATE TABLE IF NOT EXISTS `sales_items` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `sale_id` INT,
@@ -183,10 +187,14 @@ CREATE TABLE IF NOT EXISTS `sales_items` (
   `batch_id` INT,
   `quantity` INT,
   `mrp` DECIMAL(10,4),
-  `price` DECIMAL(12,2)
+  `price` DECIMAL(12,2),
+  `vat_classification` VARCHAR(30) DEFAULT NULL,
+  `vat_rate` DECIMAL(5,2) DEFAULT NULL,
+  `vat_amount` DECIMAL(12,2) DEFAULT NULL,
+  `vat_base` DECIMAL(12,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Purchase Orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Purchase Orders
 CREATE TABLE IF NOT EXISTS `purchase_orders` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `supplier_id` INT,
@@ -200,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ PO Items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  PO Items
 CREATE TABLE IF NOT EXISTS `po_items` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `po_id` INT,
@@ -212,7 +220,7 @@ CREATE TABLE IF NOT EXISTS `po_items` (
   `updated_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Returns â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Returns
 CREATE TABLE IF NOT EXISTS `returns` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `sale_id` INT,
@@ -227,7 +235,7 @@ CREATE TABLE IF NOT EXISTS `returns` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Return Items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Return Items
 CREATE TABLE IF NOT EXISTS `return_items` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `return_id` INT,
@@ -236,7 +244,7 @@ CREATE TABLE IF NOT EXISTS `return_items` (
   `price` DECIMAL(12,2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Discounts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Discounts
 CREATE TABLE IF NOT EXISTS `discounts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(255),
@@ -248,7 +256,7 @@ CREATE TABLE IF NOT EXISTS `discounts` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Stock Adjustments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Stock Adjustments
 CREATE TABLE IF NOT EXISTS `stock_adjustments` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `batch_id` INT,
@@ -262,7 +270,7 @@ CREATE TABLE IF NOT EXISTS `stock_adjustments` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Login Attempts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Login Attempts
 CREATE TABLE IF NOT EXISTS `login_attempts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `ip` VARCHAR(45),
@@ -270,7 +278,7 @@ CREATE TABLE IF NOT EXISTS `login_attempts` (
   `ts` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Customer Purchase Log â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Customer Purchase Log
 CREATE TABLE IF NOT EXISTS `customer_purchase_log` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `customer_id` INT,
@@ -279,7 +287,7 @@ CREATE TABLE IF NOT EXISTS `customer_purchase_log` (
   `date` DATE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Supplier Messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Supplier Messages
 CREATE TABLE IF NOT EXISTS `supplier_messages` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `supplier_id` INT,
@@ -294,7 +302,7 @@ CREATE TABLE IF NOT EXISTS `supplier_messages` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â”€â”€ Patient Messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--  Patient Messages
 CREATE TABLE IF NOT EXISTS `patient_messages` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `customer_id` INT NOT NULL,
@@ -308,9 +316,9 @@ CREATE TABLE IF NOT EXISTS `patient_messages` (
   `created_at` DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+-- ============================================================
 -- INDEXES (Performance)
--- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+-- ============================================================
 CREATE INDEX IF NOT EXISTS idx_sale_date ON sales(sale_date);
 CREATE INDEX IF NOT EXISTS idx_customer_id ON sales(customer_id);
 CREATE INDEX IF NOT EXISTS idx_created_at ON sales(created_at);
@@ -371,9 +379,9 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ============================================================
 -- Schema complete. Tables auto-migrate on first boot via MySQLDB.
 -- v3.1.0 changes:
---   batches.mrp        DECIMAL(10,2) â†’ DECIMAL(10,4) for accurate per-unit MRP
---   batches.strip_qty  INT DEFAULT 1 (new â€” units per strip/pack)
---   batches.packing_type VARCHAR(50) (new â€” Blister/Alu-Alu/Strip/Bottle/etc.)
---   sales_items.mrp    DECIMAL(10,2) â†’ DECIMAL(10,4)
---   po_items.mrp       DECIMAL(10,2) â†’ DECIMAL(10,4)
+--   batches.mrp        DECIMAL(10,2) - DECIMAL(10,4) for accurate per-unit MRP
+--   batches.strip_qty  INT DEFAULT 1 (new - units per strip/pack)
+--   batches.packing_type VARCHAR(50) (new - Blister/Alu-Alu/Strip/Bottle/etc.)
+--   sales_items.mrp    DECIMAL(10,2) - DECIMAL(10,4)
+--   po_items.mrp       DECIMAL(10,2) - DECIMAL(10,4)
 -- ============================================================

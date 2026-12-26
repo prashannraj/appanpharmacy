@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $allowed = ['jpg','jpeg','png','pdf','heic','webp'];
 
         // SECURITY (H1): Allowed MIME types mapped to extensions.
-        // Extension check alone is insufficient â€” verify actual file content via finfo.
+        // Extension check alone is insufficient - verify actual file content via finfo.
         $allowedMimes = [
             'image/jpeg'      => ['jpg','jpeg'],
             'image/png'       => ['png'],
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         };
 
         if ($hasFile) {
-            // Base64 path â€” file was read into memory by JS, safe from ERR_UPLOAD_FILE_CHANGED
+            // Base64 path - file was read into memory by JS, safe from ERR_UPLOAD_FILE_CHANGED
             $ext = strtolower(pathinfo($b64name, PATHINFO_EXTENSION));
             // Strip data URI prefix if present (data:image/jpeg;base64,...)
             $raw     = preg_replace('/^data:[^;]+;base64,/', '', $b64data);
@@ -211,7 +211,7 @@ portalHeader('Messages & Prescriptions', 'customer', 'cust_messages', $navItems,
       <input type="hidden" name="file_b64_name" id="file_b64_name">
       <div class="form-group">
         <label class="form-label">Message <span class="text-muted" style="font-weight:400">(optional if uploading prescription)</span></label>
-        <textarea class="form-control" name="message" rows="3" placeholder="Ask about a medicine, request a refill, or add notes with your prescriptionâ€¦"><?=e(post('message'))?></textarea>
+        <textarea class="form-control" name="message" rows="3" placeholder="Ask about a medicine, request a refill, or add notes with your prescription..."><?=e(post('message'))?></textarea>
       </div>
       <div class="form-group">
         <label class="form-label">Upload Prescription <span class="text-muted" style="font-weight:400">(optional)</span></label>
@@ -247,13 +247,13 @@ var filePreview = document.getElementById('filePreview');
 var previewImg  = document.getElementById('previewImg');
 var previewName = document.getElementById('previewName');
 
-// Read file into base64 immediately on selection â€” prevents ERR_UPLOAD_FILE_CHANGED
+// Read file into base64 immediately on selection - prevents ERR_UPLOAD_FILE_CHANGED
 // which happens on Android/Chrome when camera moves the temp file before form submits
 fileInput.addEventListener('change', function() {
   var file = this.files[0];
   if (!file) return;
   var reader = new FileReader();
-  fileHint.textContent = 'Reading fileâ€¦';
+  fileHint.textContent = 'Reading file...';
   reader.onload = function(e) {
     b64Input.value     = e.target.result; // full data URI with base64
     b64NameInput.value = file.name;
@@ -280,7 +280,7 @@ function clearFile() {
   fileInput.value     = '';
   b64Input.value      = '';
   b64NameInput.value  = '';
-  fileHint.textContent= 'Accepted: JPG, PNG, PDF, HEIC â€” Max 10 MB';
+  fileHint.textContent= 'Accepted: JPG, PNG, PDF, HEIC - Max 10 MB';
   filePreview.style.display = 'none';
   previewImg.src = '';
 }
@@ -289,7 +289,7 @@ function clearFile() {
 document.getElementById('msgForm').addEventListener('submit', function() {
   var btn = document.getElementById('sendBtn');
   btn.disabled = true;
-  btn.textContent = 'Sendingâ€¦';
+  btn.textContent = 'Sending...';
 });
 </script>
 

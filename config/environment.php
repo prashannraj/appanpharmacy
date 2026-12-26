@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Appan Pharmacy Management System - Environment Configuration
  *
@@ -63,7 +64,6 @@ define('APP_TIMEZONE_OVERRIDE', $_ENV['APP_TIMEZONE_OVERRIDE'] ?? null);
  * SMTP configuration keys (loaded but never logged or exposed).
  * These are read from environment at runtime and never stored in source.
  */
-declare(strict_types=1);
 // SMTP settings are intentionally not defined as constants here.
 // They are loaded dynamically from environment and used only for mail sending.
 // Access via config/smtp.php or environment variables directly.

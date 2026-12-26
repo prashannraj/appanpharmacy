@@ -13,7 +13,7 @@ if (!empty($_GET['ajax']) && $_GET['ajax']==='batches') {
     $mid=getInt('mid');
     $batches=$db->find('batches',fn($b)=>($b['medicine_id']??0)===$mid&&($b['quantity']??0)>0&&($b['expiry_date']??'')>=$today);
     if(empty($batches)){echo '<option value="">No valid batches</option>';exit;}
-    echo '<option value="">â€” Select Batch â€”</option>';
+    echo '<option value="">? Select Batch ?</option>';
     foreach($batches as $b) printf('<option value="%d" data-stock="%d" data-mrp="%.2f">Batch %s (Stock:%d Exp:%s)</option>',$b['id'],$b['quantity'],$b['mrp'],e($b['batch_no']),$b['quantity'],$b['expiry_date']??'');
     exit;
 }
@@ -30,13 +30,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if ($qtyMode === 'strip' && $stripQty > 1) {
         $stripsEntered = max(1, postInt('qty', 1));
         $qty = $stripsEntered * $stripQty;
-        // MRP entered as price per strip â€” convert to per unit
+        // MRP entered as price per strip - convert to per unit
         if ($mrp > 0) $mrp = round($mrp / $stripQty, 4);
-        // Purchase price entered as per strip â€” convert to per unit
+        // Purchase price entered as per strip - convert to per unit
         if ($pp > 0) $pp = round($pp / $stripQty, 4);
     } else {
         $qty = postInt('qty', 0);
-        // MRP and purchase price entered as per-unit â€” stored as-is
+        // MRP and purchase price entered as per-unit - stored as-is
     }
     if(!$mid) $errors[]='Select medicine.';
     if(!$bno) $errors[]='Batch number required.';
@@ -73,7 +73,7 @@ adminHeader('Batches & Stock','batches');
 <div class="card mb-2"><div class="card-body" style="padding:10px 16px">
   <form method="GET" class="flex gap-2 flex-wrap items-center">
     <input type="hidden" name="p" value="batches">
-    <div class="search-bar"><input type="text" name="q" value="<?=e($q)?>" placeholder="Search medicine or batchâ€¦"></div>
+    <div class="search-bar"><input type="text" name="q" value="<?=e($q)?>" placeholder="Search medicine or batch..."></div>
     <select class="form-control" name="status" style="width:auto;border-radius:6px">
       <option value="">All Status</option>
       <option value="low"      <?=$fst==='low'?'selected':''?>>Low Stock</option>
@@ -98,15 +98,15 @@ adminHeader('Batches & Stock','batches');
       ?>
       <tr>
         <td class="text-muted text-sm"><?=e($b['id'])?></td>
-        <td class="fw-600"><?=e($med['name']??'â€”')?></td>
+        <td class="fw-600"><?=e($med['name']??'?')?></td>
         <td><code class="mono"><?=e($b['batch_no'])?></code></td>
-        <td class="text-sm text-muted"><?php $pt=e($b['packing_type']??''); $sq=(int)($b['strip_qty']??1); echo $pt?($sq>1?$pt.' ('.$sq.'/strip)':$pt):'â€”'; ?></td>
-        <td class="text-sm text-muted"><?=e($b['mfg_date']??'â€”')?></td>
+        <td class="text-sm text-muted"><?php $pt=e($b['packing_type']??''); $sq=(int)($b['strip_qty']??1); echo $pt?($sq>1?$pt.' ('.$sq.'/strip)':$pt):'?'; ?></td>
+        <td class="text-sm text-muted"><?=e($b['mfg_date']??'?')?></td>
         <td><?=expiryChip($b['expiry_date']??'')?></td>
         <td><?=stockChip((int)($b['quantity']??0))?></td>
         <td class="tr text-sm"><?=money($b['purchase_price']??0)?></td>
         <td class="tr fw-600"><?=money($b['mrp']??0)?></td>
-        <td class="text-sm text-muted"><?=e($sup['name']??'â€”')?></td>
+        <td class="text-sm text-muted"><?=e($sup['name']??'?')?></td>
         <td><div class="flex gap-1">
           <a href="index.php?p=batches&action=edit&id=<?=$b['id']?>" class="btn btn-ghost btn-sm">Edit</a>
           <a href="<?=csrfUrl('index.php?p=batches&action=delete&id='.$b['id'])?>" class="btn btn-danger btn-sm" data-confirm="Delete?">Delete</a>
@@ -127,9 +127,9 @@ adminHeader('Batches & Stock','batches');
       <?php foreach($errors as $er):?><div class="alert alert-danger"><span class="alert-body"><?=e($er)?></span></div><?php endforeach;?>
       <div class="form-row-2">
         <div class="form-group"><label class="form-label">Medicine <span class="req">*</span></label>
-          <select class="form-control" name="medicine_id" required <?=$edit?'disabled':''?> data-searchable data-placeholder="â€” Search Medicine â€”">
-            <option value="">â€” Select â€”</option>
-            <?php foreach($medicines as $m):?><option value="<?=$m['id']?>" data-gst="<?=e($m['gst_percent']??12)?>" <?=($edit['medicine_id']??postInt('medicine_id'))==$m['id']?'selected':''?>><?=e($m['name'])?> (GST <?=e($m['gst_percent']??12)?>%)</option><?php endforeach;?>
+          <select class="form-control" name="medicine_id" required <?=$edit?'disabled':''?> data-searchable data-placeholder="Search Medicine">
+            <option value="">Select</option>
+            <?php foreach($medicines as $m):?><option value="<?=$m['id']?>" <?=($edit['medicine_id']??postInt('medicine_id'))==$m['id']?'selected':''?>><?=e($m['name'])?> (<?=e(vatClassLabel(medicineVatClass($m)))?>)</option><?php endforeach;?>
           </select>
           <?php if($edit):?><input type="hidden" name="medicine_id" value="<?=$edit['medicine_id']?>"><?php endif;?>
         </div>
@@ -144,7 +144,7 @@ adminHeader('Batches & Stock','batches');
         <div class="form-group">
           <label class="form-label">Packing Type</label>
           <select class="form-control" name="packing_type" id="inp_packing" onchange="updateQtyMode()">
-            <option value="">â€” Select â€”</option>
+            <option value="">Select</option>
             <?php foreach(['Blister','Alu-Alu','Strip','Bottle','Vial','Ampoule','Tube','Sachet','Jar','Box','Other'] as $pt): ?>
             <option value="<?=e($pt)?>" <?=($edit['packing_type']??post('packing_type'))===$pt?'selected':''?>><?=e($pt)?></option>
             <?php endforeach; ?>
@@ -171,18 +171,18 @@ adminHeader('Batches & Stock','batches');
           <div id="qty_calc_hint" class="form-hint" style="color:var(--teal);margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label class="form-label" id="pp_label">Purchase Price/Unit â€” <span style="font-weight:400;color:var(--g5)">GST Incl.</span></label>
-          <input class="form-control" type="number" step="0.0001" name="purchase_price" id="inp_pp" value="<?=e($edit['purchase_price']??post('purchase_price'))?>" min="0" oninput="calcGst()">
+          <label class="form-label" id="pp_label">Purchase Price/Unit ? <span style="font-weight:400;color:var(--g5)">MRP inclusive price</span></label>
+          <input class="form-control" type="number" step="0.0001" name="purchase_price" id="inp_pp" value="<?=e($edit['purchase_price']??post('purchase_price'))?>" min="0" oninput="updatePriceHints()">
           <div id="pp_breakdown" class="form-hint" style="color:var(--teal);margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label class="form-label" id="mrp_label">MRP/Unit <span class="req">*</span> â€” <span style="font-weight:400;color:var(--g5)">GST Incl.</span></label>
-          <input class="form-control" type="number" step="0.0001" name="mrp" id="inp_mrp" value="<?=e($edit['mrp']??post('mrp'))?>" min="0.0001" required oninput="calcGst()">
+          <label class="form-label" id="mrp_label">MRP/Unit <span class="req">*</span> ? <span style="font-weight:400;color:var(--g5)">MRP inclusive price</span></label>
+          <input class="form-control" type="number" step="0.0001" name="mrp" id="inp_mrp" value="<?=e($edit['mrp']??post('mrp'))?>" min="0.0001" required oninput="updatePriceHints()">
           <div id="mrp_breakdown" class="form-hint" style="color:var(--teal);margin-top:4px"></div>
         </div>
       </div>
       <div class="form-group"><label class="form-label">Supplier</label>
-        <select class="form-control" name="supplier_id"><option value="">â€” None â€”</option>
+        <select class="form-control" name="supplier_id"><option value="">? None ?</option>
           <?php foreach($suppliers as $s):?><option value="<?=$s['id']?>" <?=($edit['supplier_id']??postInt('supplier_id'))==$s['id']?'selected':''?>><?=e($s['name'])?></option><?php endforeach;?>
         </select>
       </div>
@@ -213,15 +213,15 @@ function toggleQtyFields(){
   var ppLabel  = document.getElementById('pp_label');
   if(mode === 'strip' && sq > 1){
     if(qtyLabel) qtyLabel.innerHTML = 'Quantity (Strips) <span class="req">*</span>';
-    if(mrpLabel) mrpLabel.innerHTML = 'MRP per Strip <span class="req">*</span> &mdash; <span style="font-weight:400;color:var(--g5)">GST Incl. Auto-calc per unit</span>';
-    if(ppLabel)  ppLabel.innerHTML  = 'Purchase Price/Strip &mdash; <span style="font-weight:400;color:var(--g5)">GST Incl. Auto-calc per unit</span>';
+    if(mrpLabel) mrpLabel.innerHTML = 'MRP per Strip <span class="req">*</span> &mdash; <span style="font-weight:400;color:var(--g5)">MRP inclusive price Auto-calc per unit</span>';
+    if(ppLabel)  ppLabel.innerHTML  = 'Purchase Price/Strip &mdash; <span style="font-weight:400;color:var(--g5)">MRP inclusive price Auto-calc per unit</span>';
   } else {
     if(qtyLabel) qtyLabel.innerHTML = 'Quantity (Units) <span class="req">*</span>';
-    if(mrpLabel) mrpLabel.innerHTML = 'MRP/Unit <span class="req">*</span> &mdash; <span style="font-weight:400;color:var(--g5)">GST Incl.</span>';
-    if(ppLabel)  ppLabel.innerHTML  = 'Purchase Price/Unit &mdash; <span style="font-weight:400;color:var(--g5)">GST Incl.</span>';
+    if(mrpLabel) mrpLabel.innerHTML = 'MRP/Unit <span class="req">*</span> &mdash; <span style="font-weight:400;color:var(--g5)">MRP inclusive price</span>';
+    if(ppLabel)  ppLabel.innerHTML  = 'Purchase Price/Unit &mdash; <span style="font-weight:400;color:var(--g5)">MRP inclusive price</span>';
   }
   updateQtyCalc();
-  calcGst();
+  updatePriceHints();
 }
 
 function updateQtyCalc(){
@@ -239,66 +239,21 @@ function updateQtyCalc(){
   }
 }
 
-function calcGst(){
-  var medSel = document.querySelector('select[name="medicine_id"]');
-  var gstPct = 0;
-  if(medSel && medSel.options[medSel.selectedIndex]){
-    gstPct = parseFloat(medSel.options[medSel.selectedIndex].getAttribute('data-gst')||0)||0;
-  }
-  if(!gstPct) gstPct = 12;
-
-  var sq = getStripQty();
-  var mode = getQtyMode();
-
-  // MRP breakdown
-  var mrpEl = document.getElementById('inp_mrp');
-  var mrp = parseFloat(mrpEl&&mrpEl.value)||0;
-  var mrpBreak = document.getElementById('mrp_breakdown');
-  if(mrp > 0){
-    if(mode === 'strip' && sq > 1){
-      var perUnit = mrp / sq;
-      var perUnitBase = (perUnit/(1+gstPct/100)).toFixed(4);
-      if(mrpBreak) mrpBreak.innerHTML = 'Per unit: <strong>&#8377;'+perUnit.toFixed(4)+'</strong> &nbsp;|&nbsp; Base/unit: <strong>&#8377;'+perUnitBase+'</strong> &nbsp;|&nbsp; GST '+gstPct+'%/unit: <strong>&#8377;'+(perUnit - parseFloat(perUnitBase)).toFixed(4)+'</strong>';
-    } else {
-      var mrpBase = (mrp/(1+gstPct/100)).toFixed(2);
-      var mrpGst  = (mrp - parseFloat(mrpBase)).toFixed(2);
-      if(mrpBreak) mrpBreak.innerHTML = 'Base (excl. GST '+gstPct+'%): <strong>&#8377;'+mrpBase+'</strong> &nbsp;|&nbsp; GST: <strong>&#8377;'+mrpGst+'</strong>';
-    }
-  } else {
-    if(mrpBreak) mrpBreak.innerHTML = '';
-  }
-
-  // Purchase price breakdown
+function updatePriceHints(){
+  var sq = getStripQty(), mode = getQtyMode();
+  var mrp = parseFloat(document.getElementById('inp_mrp')&&document.getElementById('inp_mrp').value)||0;
   var pp = parseFloat(document.getElementById('inp_pp')&&document.getElementById('inp_pp').value)||0;
-  var el2 = document.getElementById('pp_breakdown');
-  if(pp > 0){
-    if(mode === 'strip' && sq > 1){
-      var ppPerUnit     = pp / sq;
-      var ppPerUnitBase = (ppPerUnit / (1 + gstPct/100)).toFixed(4);
-      var ppPerUnitGst  = (ppPerUnit - parseFloat(ppPerUnitBase)).toFixed(4);
-      var ppStripBase   = (pp / (1 + gstPct/100)).toFixed(2);
-      var ppStripGst    = (pp - parseFloat(ppStripBase)).toFixed(2);
-      if(el2) el2.innerHTML =
-        'Per unit: <strong>&#8377;'+ppPerUnit.toFixed(4)+'</strong>'
-        +' &nbsp;|&nbsp; Base/unit: <strong>&#8377;'+ppPerUnitBase+'</strong>'
-        +' &nbsp;|&nbsp; GST '+gstPct+'%/unit: <strong>&#8377;'+ppPerUnitGst+'</strong>'
-        +'<br>Per strip base: <strong>&#8377;'+ppStripBase+'</strong>'
-        +' &nbsp;|&nbsp; GST/strip: <strong>&#8377;'+ppStripGst+'</strong>';
-    } else {
-      var ppBase = (pp/(1+gstPct/100)).toFixed(2);
-      var ppGst  = (pp - parseFloat(ppBase)).toFixed(2);
-      if(el2) el2.innerHTML = 'Base (excl. GST '+gstPct+'%): <strong>&#8377;'+ppBase+'</strong> &nbsp;|&nbsp; GST: <strong>&#8377;'+ppGst+'</strong>';
-    }
-  } else {
-    if(el2) el2.innerHTML = '';
-  }
+  var mrpBreak = document.getElementById('mrp_breakdown'), ppBreak = document.getElementById('pp_breakdown');
+  var divisor = mode === 'strip' && sq > 1 ? sq : 1;
+  if(mrpBreak) mrpBreak.innerHTML = mrp>0 ? 'Price per unit: <strong>'+ (mrp/divisor).toFixed(4) +'</strong>' : '';
+  if(ppBreak) ppBreak.innerHTML = pp>0 ? 'Purchase price per unit: <strong>'+ (pp/divisor).toFixed(4) +'</strong>' : '';
 }
 
 document.addEventListener('DOMContentLoaded',function(){
   var medSel = document.querySelector('select[name="medicine_id"]');
-  if(medSel) medSel.addEventListener('change', calcGst);
+  if(medSel) medSel.addEventListener('change', updatePriceHints);
   updateQtyMode();
-  calcGst();
+  updatePriceHints();
 });
 </script>
 <?php adminFooter();?>

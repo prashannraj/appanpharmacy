@@ -90,10 +90,10 @@ adminHeader('Sales History','sales_hist');
 <div class="card"><div class="card-body p0">
   <?php if(empty($pag['items'])):?><div class="empty-state"><p>No sales.</p></div><?php else:?>
   <div class="table-wrap"><table class="tbl">
-    <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th class="tc">Items</th><th class="tr">Subtotal</th><th class="tr">GST</th><th class="tr">Total</th><th></th></tr></thead>
+    <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th class="tc">Items</th><th class="tr">Subtotal</th><th class="tr">VAT / Legacy Tax</th><th class="tr">Total</th><th></th></tr></thead>
     <tbody>
     <?php foreach($pag['items'] as $s):
-      $grand=(float)($s['grand_total']??(($s['total_amount']??0)+($s['gst_amount']??0)));
+      $grand=(float)($s['grand_total']??(($s['total_amount']??0)+($s['vat_amount']??0)));
     ?>
     <tr>
       <td><span class="chip chip-blue"><?=invNo($s['id'])?></span></td>
@@ -102,7 +102,7 @@ adminHeader('Sales History','sales_hist');
       <td><span class="chip chip-gray"><?=ucfirst($s['payment_method']??'Cash')?></span></td>
       <td class="tc"><span class="chip chip-gray"><?=$s['item_count']??0?></span></td>
       <td class="tr text-sm"><?=money($s['total_amount']??0)?></td>
-      <td class="tr text-sm text-muted"><?=money($s['gst_amount']??0)?></td>
+      <td class="tr text-sm text-muted"><?=isset($s['vat_amount'])?money($s['vat_amount']):('Legacy: '.money($s['gst_amount']??0))?></td>
       <td class="tr fw-600 text-blue"><?=money($grand)?></td>
       <td><a href="index.php?p=view_inv&sale_id=<?=$s['id']?>" class="btn btn-ghost btn-sm">View</a></td>
     </tr>

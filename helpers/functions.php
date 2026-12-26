@@ -4,29 +4,25 @@
  * Developed by Appan Technology Pvt. Ltd.
  */
 
-/* â”€â”€ Output â”€â”€ */
+/*  Output  */
 function e($v): string { return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 /**
  * Returns the currency HTML entity, robust against DB charset corruption.
- * Maps stored value â†’ safe HTML entity. Handles: &#8377; INR â‚¹ ? ??? etc.
+ * Maps stored currency codes to safe HTML entities.
  */
 function currencySymbol(): string {
     static $sym = null;
     if ($sym !== null) return $sym;
     $cfg = getSettings();
-    $raw = $cfg['currency'] ?? 'रu.';
+    $raw = $cfg['currency'] ?? 'NPR';
     // Known safe HTML entities stored directly
-    $knownEntities = ['&#8377;','$','&euro;','&pound;','&#165;','&#8364;','रu.'];
+    $knownEntities = ['&#8377;','$','&euro;','&pound;','&#165;','&#8364;','रु.'];
     if (in_array($raw, $knownEntities, true)) { $sym = $raw; return $sym; }
     // Safe ASCII codes (new system)
-    $codeMap = ['INR'=>'&#8377;','USD'=>'$','EUR'=>'&euro;','GBP'=>'&pound;','JPY'=>'&#165;','रu.'=>'रu.'];
+    $codeMap = ['NPR'=>'रु.','INR'=>'&#8377;','USD'=>'$','EUR'=>'&euro;','GBP'=>'&pound;','JPY'=>'&#165;'];
     if (isset($codeMap[$raw])) { $sym = $codeMap[$raw]; return $sym; }
-    // Detect raw UTF-8 rupee character â‚¹ (U+20B9) and common variants
-    if ($raw === "Ã¢Â‚Â¹" || $raw === 'â‚¹') { $sym = '&#8377;'; return $sym; }
-    if ($raw === 'â‚¬') { $sym = '&euro;'; return $sym; }
-    if ($raw === 'Â£') { $sym = '&pound;'; return $sym; }
     // Anything that looks corrupted (contains '?', is empty, too long, non-ASCII junk)
-    if ($raw === '' || $raw === '?' || $raw === '??' || $raw === '???' || strpos($raw,'?') !== false) {
+    if ($raw === '' || strpos($raw, '?') !== false) {
         // Auto-repair: write &#8377; back to DB so future loads work
         global $db;
         if ($db) {
@@ -60,14 +56,14 @@ function stockChip(int $qty): string {
     return '<span class="chip chip-green">' . $qty . ' units</span>';
 }
 
-/* â”€â”€ Input â”€â”€ */
+/*  Input  */
 function post(string $k, string $d = ''): string  { return trim((string)($_POST[$k] ?? $d)); }
 function get(string $k,  string $d = ''): string  { return trim((string)($_GET[$k]  ?? $d)); }
 function postInt(string $k, int $d = 0): int      { return max(0, (int)($_POST[$k] ?? $d)); }
 function getInt(string $k,  int $d = 0): int      { return max(0, (int)($_GET[$k]  ?? $d)); }
 function postFloat(string $k, float $d = 0): float { return max(0.0, (float)($_POST[$k] ?? $d)); }
 
-/* â”€â”€ Settings â”€â”€ */
+/*  Settings  */
 function getSettings(): array {
     global $db;
     static $cached = null;
@@ -77,11 +73,52 @@ function getSettings(): array {
     }
     return $cached;
 }
+function vatRegistered(?array $settings = null): bool {
+    $settings = $settings ?? getSettings();
+    if (array_key_exists('vat_registration_status', $settings)) {
+        return (string)$settings['vat_registration_status'] === 'registered';
+    }
+    return (string)($settings['vat_registered'] ?? '') === '1';
+}
+function medicineVatClass(array $medicine): string {
+    $class = (string)($medicine['vat_classification'] ?? '');
+    if (in_array($class, ['exempt_medicine', 'taxable_13', 'unclassified'], true)) return $class;
+    return 'unclassified';
+}
+function vatClassLabel(string $class): string {
+    return ['exempt_medicine'=>'VAT Exempt — Eligible Medicine','taxable_13'=>'VAT Taxable — 13%','unclassified'=>'Not Classified / Needs Review'][$class] ?? 'Not Classified / Needs Review';
+}
+function saleVatBreakdown(array $cart, array $medicineMap, bool $registered, float $discount = 0): array {
+    $gross = array_sum(array_map(fn($i)=>(float)($i['price']??0), $cart));
+    $discount = min(max(0, $discount), $gross);
+    $factor = $gross > 0 ? ($gross - $discount) / $gross : 1;
+    $subtotal = 0.0; $vat = 0.0; $lines = [];
+    $remainingGross = round($gross - $discount, 2);
+    $lastIndex = count($cart) - 1;
+    foreach ($cart as $index => $item) {
+        $amount = $index === $lastIndex
+            ? $remainingGross
+            : round((float)($item['price']??0) * $factor, 2);
+        $remainingGross = round($remainingGross - $amount, 2);
+        $med = $medicineMap[$item['medicine_id']??0] ?? [];
+        $class = medicineVatClass($med);
+        $rate = ($registered && $class === 'taxable_13') ? 13.0 : 0.0;
+        $vatAmount = $rate > 0 ? round($amount * $rate / (100 + $rate), 2) : 0.0;
+        $base = round($amount - $vatAmount, 2);
+        $subtotal += $base; $vat += $vatAmount;
+        $item['vat_classification'] = $class;
+        $item['vat_rate'] = $rate;
+        $item['vat_amount'] = $vatAmount;
+        $item['vat_base'] = $base;
+        $lines[] = $item;
+    }
+    return ['subtotal'=>round($subtotal,2), 'vat'=>round($vat,2), 'lines'=>$lines];
+}
 function storeName(): string  { return getSettings()['store_name']  ?? APP_NAME; }
 function storeEmail(): string { return getSettings()['store_email'] ?? ADMIN_EMAIL; }
 function storeCurrency(): string { return currencySymbol(); }
 
-/* â”€â”€ Flash messages â”€â”€ */
+/*  Flash messages  */
 function setFlash(string $type, string $msg): void {
     startSession(); $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];
 }
@@ -91,7 +128,7 @@ function getFlash(): ?array {
     return null;
 }
 
-/* â”€â”€ Pagination â”€â”€ */
+/*  Pagination  */
 function paginate(array $items, int $page, int $per = 25): array {
     $total = count($items); $pages = max(1, (int)ceil($total / $per));
     $page  = max(1, min($page, $pages));
@@ -108,7 +145,7 @@ function pagerHtml(array $pag, string $baseUrl): string {
     return $h . '</div>';
 }
 
-/* â”€â”€ CSRF â”€â”€ */
+/*  CSRF  */
 function csrfField(): string  { return '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'; }
 function csrfToken(): string  { startSession(); if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32)); return $_SESSION['csrf']; }
 function verifyCsrf(): void   {
@@ -141,7 +178,7 @@ function csrfUrl(string $url): string {
     return $url . $sep . '_token=' . urlencode($token);
 }
 
-/* â”€â”€ Brute force â”€â”€ */
+/*  Brute force  */
 function clientIp(): string {
     // SECURITY (L3): Only trust X-Forwarded-For / HTTP_CLIENT_IP headers when the
     // direct connection (REMOTE_ADDR) comes from a known, trusted reverse proxy.
@@ -156,7 +193,7 @@ function clientIp(): string {
     $isTrustedProxy = in_array($remoteAddr, $trustedProxies, true);
 
     if ($isTrustedProxy) {
-        // Only read the first (leftmost) IP from X-Forwarded-For â€” it is the client's
+        // Only read the first (leftmost) IP from X-Forwarded-For - it is the client's
         foreach (['HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR'] as $k) {
             $v = $_SERVER[$k] ?? '';
             $ip = trim(explode(',', $v)[0]);
@@ -187,7 +224,7 @@ function clearAttempts(string $context): void {
     $db->delete('login_attempts', fn($a) => ($a['ip']??'') === $ip && ($a['context']??'') === $context);
 }
 
-/* â”€â”€ Sessions â”€â”€ */
+/*  Sessions  */
 function startSession(): void {
     // Only configure session if it has not started yet AND headers not sent
     if (session_status() === PHP_SESSION_NONE) {
@@ -221,18 +258,21 @@ function startSession(): void {
 
 function requireAdmin(): void {
     startSession();
-    if (
-        empty($_SESSION['admin_id']) ||
-        ($_SESSION['admin_role'] ?? '') !== 'admin'
-    ) {
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id']) || ($_SESSION['admin_role'] ?? '') !== 'admin') {
         header('Location: index.php?p=login');
         exit;
     }
+    global $db;
+    $user = $db->findOne('users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['admin_id'] && ($u['role'] ?? '') === 'admin' && ($u['active'] ?? true));
+    if (!$user) { unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role']); header('Location: index.php?p=login'); exit; }
 }
 
 function requireStaff(): void {
     startSession();
-    if (empty($_SESSION['admin_id'])) { header('Location: index.php?p=login'); exit; }
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id']) || !empty($_SESSION['cust_id'])) { header('Location: index.php?p=login'); exit; }
+    global $db;
+    $user = $db->findOne('users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['admin_id'] && in_array($u['role'] ?? '', ['admin', 'staff'], true) && ($u['active'] ?? true));
+    if (!$user || ($user['role'] ?? '') !== ($_SESSION['admin_role'] ?? '')) { unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role']); header('Location: index.php?p=login'); exit; }
     // Check staff page permissions
     if (($_SESSION['admin_role'] ?? '') === 'staff') {
         $p = get('p', '');
@@ -243,16 +283,29 @@ function requireStaff(): void {
     }
 }
 
-function requireSupplier(): void { startSession(); if (empty($_SESSION['supplier_id'])) { header('Location: index.php?p=sup_login'); exit; } }
-function requireCustomer(): void { startSession(); if (empty($_SESSION['cust_id']))     { header('Location: index.php?p=cust_login');exit; } }
+function requireSupplier(): void {
+    startSession();
+    if (empty($_SESSION['supplier_id']) || !empty($_SESSION['admin_id']) || !empty($_SESSION['cust_id'])) { header('Location: index.php?p=sup_login'); exit; }
+    global $db;
+    $account = $db->findOne('supplier_users', fn($u) => (int)($u['id'] ?? 0) === (int)$_SESSION['supplier_id'] && ($u['active'] ?? true));
+    $supplier = $account ? $db->findOne('suppliers', fn($s) => (int)($s['id'] ?? 0) === (int)($account['supplier_id'] ?? 0)) : null;
+    if (!$account || !$supplier) { unset($_SESSION['supplier_id'], $_SESSION['supplier_name'], $_SESSION['supplier_company']); header('Location: index.php?p=sup_login'); exit; }
+}
+function requireCustomer(): void {
+    startSession();
+    if (empty($_SESSION['cust_id']) || !empty($_SESSION['admin_id']) || !empty($_SESSION['supplier_id'])) { header('Location: index.php?p=cust_login'); exit; }
+    global $db;
+    $customer = $db->findOne('customers', fn($c) => (int)($c['id'] ?? 0) === (int)$_SESSION['cust_id'] && ($c['active'] ?? true) && !empty($c['verified']));
+    if (!$customer) { unset($_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']); header('Location: index.php?p=cust_login'); exit; }
+}
 
 function isAdmin(): bool  { return ($_SESSION['admin_role'] ?? '') === 'admin'; }
 function isStaff(): bool  { return ($_SESSION['admin_role'] ?? '') === 'staff'; }
 
-/* â”€â”€ Secure token â”€â”€ */
+/*  Secure token  */
 function secureToken(): string { return bin2hex(random_bytes(32)); }
 
-/* â”€â”€ Mail template â”€â”€ */
+/*  Mail template  */
 function mailTemplate(string $title, string $body): string {
     $store = storeName(); $year = date('Y');
     $adminEmail = storeEmail();
@@ -278,9 +331,9 @@ HTML;
 // Alias
 function mailWrap(string $title, string $body): string { return mailTemplate($title, $body); }
 
-/* â”€â”€ Base URL (auto-detected, works from root or subdirectory) â”€â”€ */
+/*  Base URL (auto-detected, works from root or subdirectory)  */
 
-/* â”€â”€ Amount in Words (INR) â”€â”€ */
+/*  Amount in Words (INR)  */
 function amountInWords(float $amount): string {
     $ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
              'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
@@ -331,7 +384,7 @@ function siteUrl(string $p = '', array $q = []): string {
     return $scheme . '://' . $host . $path;
 }
 
-/* â”€â”€ Alert Emails (call from dashboard on admin login) â”€â”€ */
+/*  Alert Emails (call from dashboard on admin login)  */
 function sendStockAlertEmails(): void {
     global $db;
     // Only send once per day - use a flag file
@@ -357,7 +410,7 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#991b1b">Expired Medicines (' . count($expired) . ')</h3><ul>';
         foreach(array_slice($expired,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' â€” Batch: ' . e($b['batch_no']??'') . ' â€” Qty: ' . ($b['quantity']??0) . ' â€” Expired: ' . ($b['expiry_date']??'') . '</li>';
+            $html .= '<li>' . e($mn) . ' - Batch: ' . e($b['batch_no']??'') . ' - Qty: ' . ($b['quantity']??0) . ' - Expired: ' . ($b['expiry_date']??'') . '</li>';
         }
         $html .= '</ul>';
     }
@@ -366,7 +419,7 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#92400e">Expiring Within ' . EXPIRY_DAYS . ' Days (' . count($expiring) . ')</h3><ul>';
         foreach(array_slice($expiring,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' â€” Expires: ' . ($b['expiry_date']??'') . ' â€” Qty: ' . ($b['quantity']??0) . '</li>';
+            $html .= '<li>' . e($mn) . ' - Expires: ' . ($b['expiry_date']??'') . ' - Qty: ' . ($b['quantity']??0) . '</li>';
         }
         $html .= '</ul>';
     }
@@ -375,13 +428,13 @@ function sendStockAlertEmails(): void {
         $html .= '<h3 style="color:#92400e">Low Stock (' . count($lowStock) . ' batches)</h3><ul>';
         foreach(array_slice($lowStock,0,15) as $b) {
             $mn = $medMap[$b['medicine_id']??0]['name'] ?? 'Unknown';
-            $html .= '<li>' . e($mn) . ' â€” Batch: ' . e($b['batch_no']??'') . ' â€” Only ' . ($b['quantity']??0) . ' left</li>';
+            $html .= '<li>' . e($mn) . ' - Batch: ' . e($b['batch_no']??'') . ' - Only ' . ($b['quantity']??0) . ' left</li>';
         }
         $html .= '</ul>';
     }
 
-    $body = mailTemplate('Daily Inventory Alert â€” ' . date('d M Y'), $html . '<p>Please review and take necessary action from your Appan Pharmacy Management System admin panel.</p>');
-    sendMail($to, 'Inventory Alert â€” ' . $store . ' â€” ' . date('d M Y'), $body);
+    $body = mailTemplate('Daily Inventory Alert - ' . date('d M Y'), $html . '<p>Please review and take necessary action from your Appan Pharmacy Management System admin panel.</p>');
+    sendMail($to, 'Inventory Alert - ' . $store . ' - ' . date('d M Y'), $body);
 
     // Mark as sent for today
     @file_put_contents($flagFile, date('Y-m-d H:i:s'));

@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($user && password_verify($pw, $user['password'])) {
             clearAttempts($ctx);
             session_regenerate_id(true);
+            unset($_SESSION['supplier_id'], $_SESSION['supplier_name'], $_SESSION['supplier_company'], $_SESSION['cust_id'], $_SESSION['customer_name'], $_SESSION['cust_verified']);
             $_SESSION['admin_id']   = $user['id'];
             $_SESSION['admin_name'] = $user['name'];
             $_SESSION['admin_role'] = $user['role'];
@@ -46,7 +47,7 @@ $cfg = getSettings();
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign In â€” <?= e($cfg['store_name'] ?? APP_NAME) ?></title>
+<title>Sign In ? <?= e($cfg['store_name'] ?? APP_NAME) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -82,7 +83,9 @@ $cfg = getSettings();
     <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
   </form>
 
-  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
+  <div class="auth-divider" style="margin-top:16px">other portals</div>
+  <div class="flex gap-2 justify-center flex-wrap"><a href="index.php?p=sup_login" class="btn btn-ghost btn-sm">Supplier</a><a href="index.php?p=cust_login" class="btn btn-ghost btn-sm">Patient</a></div>
+  <div class="auth-footer">Developed &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div>
 </div>
 <script src="<?php echo assetUrl('assets/js/app.js'); ?>"></script>

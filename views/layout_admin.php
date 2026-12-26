@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Appan Pharmacy Management System v4 - Admin Layout
  * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
@@ -169,7 +169,7 @@ function adminHeader(string $title, string $activePage = ''): void {
         echo _navItem('settings','Settings','gear',$activePage);
         echo _navItem('sw_update','Software Update','update',$activePage);
     }
-    echo _navItem('logout','Sign Out','logout','');
+    echo '<li><form method="POST" action="index.php?p=logout" onsubmit="return confirm(\'Sign out of Appan Pharmacy?\')">' . csrfField() . '<button type="submit" class="sb-nav-action">' . _icon('logout') . 'Sign Out</button></form></li>';
     echo '</ul>';
 
     echo '<div class="sb-foot">Developed by Appan Technology Pvt. Ltd.</div>';

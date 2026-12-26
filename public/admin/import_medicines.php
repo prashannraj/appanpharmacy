@@ -22,7 +22,7 @@ requireAdmin();
 if (isset($_GET['sample'])) {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="sample_medicines.csv"');
-    echo "name,generic,company,category,hsn,gst,rack\r\n";
+    echo "name,generic,company,category,hsn,vat_classification,rack\r\n";
     echo "Paracetamol 500mg,Acetaminophen,Sun Pharma,Tablet,30049099,12,A-1\r\n";
     echo "Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3\r\n";
     echo "Omeprazole 20mg,Omeprazole,Mankind,Capsule,30049099,12,C-2\r\n";
@@ -108,10 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             if (trim($name) === '') continue;
 
-                            // GST: default 12 if missing or non-numeric
-                            $gstRaw = $mapped['gst'] ?? $mapped['gst_percent'] ?? $mapped['gst%'] ?? '';
-                            $gst    = is_numeric($gstRaw) ? (float)$gstRaw : 12;
-                            $gst    = max(0, min(28, $gst)); // clamp to valid GST slab range
+                            // VAT: default 12 if missing or non-numeric
+                            // Imported items remain unclassified until the product and HS code are reviewed.
+                            $vatClass = $mapped['vat_classification'] ?? 'unclassified';
+                            if (!in_array($vatClass, ['exempt_medicine','taxable_13','unclassified'], true)) $vatClass = 'unclassified';
 
                             $preview[] = [
                                 'name'     => $name,
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'company'  => $mapped['company']       ?? $mapped['manufacturer']   ?? trim($row[2] ?? ''),
                                 'category' => $mapped['category']      ?? $mapped['dosage_form']    ?? trim($row[3] ?? ''),
                                 'hsn'      => $mapped['hsn']           ?? $mapped['hsn_code']       ?? trim($row[4] ?? ''),
-                                'gst'      => $gst,
+                                'vat_classification' => $vatClass,
                                 'rack'     => $mapped['rack']          ?? $mapped['rack_location']  ?? trim($row[6] ?? ''),
                             ];
                         }
@@ -160,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'company'       => $r['company'],
                     'category'      => $r['category'],
                     'hsn_code'      => $r['hsn'],
-                    'gst_percent'   => $r['gst'],
+                    'vat_classification' => $r['vat_classification'] ?? 'unclassified',
                     'rack_location' => $r['rack'],
                     'created_at'    => date('Y-m-d H:i:s'),
                 ]);
@@ -236,7 +236,7 @@ adminHeader('Import Medicines', 'import_med');
   <div class="card">
     <div class="card-hdr"><div class="card-title">CSV Format Guide</div></div>
     <div class="card-body">
-      <div style="background:var(--g1);padding:12px 14px;border-radius:var(--rl);font-family:monospace;font-size:.76rem;line-height:1.85;overflow-x:auto;white-space:pre">name,generic,company,category,hsn,gst,rack
+      <div style="background:var(--g1);padding:12px 14px;border-radius:var(--rl);font-family:monospace;font-size:.76rem;line-height:1.85;overflow-x:auto;white-space:pre">name,generic,company,category,hsn,vat_classification,rack
 Paracetamol 500mg,Acetaminophen,Sun Pharma,Tablet,30049099,12,A-1
 Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3</div>
       <div style="margin-top:12px;font-size:.78rem;line-height:1.7">
@@ -246,7 +246,7 @@ Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3</div>
         <code>company</code> / <code>manufacturer</code><br>
         <code>category</code> / <code>dosage_form</code><br>
         <code>hsn</code> / <code>hsn_code</code><br>
-        <code>gst</code> / <code>gst_percent</code> / <code>gst%</code> (default: 12)<br>
+        <code>vat_classification</code> (unclassified, exempt_medicine, or taxable_13; default: unclassified)<br>
         <code>rack</code> / <code>rack_location</code>
       </div>
       <a href="index.php?p=import_med&sample=1" class="btn btn-ghost btn-sm" style="margin-top:14px">
@@ -271,6 +271,7 @@ Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3</div>
       <button type="submit" class="btn btn-ghost btn-sm">Cancel</button>
     </form>
   </div>
+  <div class="card-body"><div class="alert alert-warning"><span class="alert-body">Rows with missing or invalid VAT classification remain Not Classified / Needs Review. Confirm product identity and HS code before assigning an exemption or taxable status.</span></div></div>
 
   <div class="table-wrap">
     <table class="tbl">
@@ -282,7 +283,7 @@ Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3</div>
           <th>Company</th>
           <th>Form / Category</th>
           <th>HSN</th>
-          <th>GST%</th>
+          <th>VAT Rate</th>
           <th>Rack</th>
         </tr>
       </thead>
@@ -295,7 +296,7 @@ Amoxicillin 250mg,Amoxicillin,Cipla,Capsule,30041099,12,B-3</div>
         <td class="text-sm"><?=e($r['company'] ?: '—')?></td>
         <td><?= $r['category'] ? '<span class="chip chip-teal">'.e($r['category']).'</span>' : '<span class="text-muted">—</span>'?></td>
         <td class="text-sm text-muted"><?=e($r['hsn'] ?: '—')?></td>
-        <td class="text-sm"><?=e($r['gst'])?>%</td>
+        <td class="text-sm"><?=e(vatClassLabel($r['vat_classification']??'unclassified'))?></td>
         <td class="text-sm"><?=e($r['rack'] ?: '—')?></td>
       </tr>
       <?php endforeach; ?>

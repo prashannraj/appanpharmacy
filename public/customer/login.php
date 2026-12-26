@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Appan Pharmacy Management System - Customer/Patient Login
  * Developed by Appan Technology Pvt. Ltd.
@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 clearAttempts($ctx);
                 session_regenerate_id(true);
+                unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['admin_role'], $_SESSION['supplier_id'], $_SESSION['supplier_name'], $_SESSION['supplier_company']);
                 $_SESSION['cust_id']      = $cust['id'];
                 $_SESSION['customer_name']= $cust['name'];
                 $_SESSION['cust_verified']= true;
@@ -93,7 +94,7 @@ $cfg = getSettings();
     <a href="index.php?p=login" class="btn btn-ghost btn-sm">Admin</a>
     <a href="index.php?p=sup_login" class="btn btn-ghost btn-sm">Supplier</a>
   </div>
-  <div class="auth-footer">Developed with &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
+  <div class="auth-footer">Developed &#x1FAC0; by <strong>Appan Technology Pvt. Ltd.</strong></div>
 </div>
 </div>
 <script src="<?=assetUrl('assets/js/app.js')?>"></script>

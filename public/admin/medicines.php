@@ -23,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $cat     = post('category');
         $catOther= post('category_other'); // manual entry when "Other" selected
         $hsn     = post('hsn');
-        $gst     = postFloat('gst_pct', 12);
+        $vatClass = post('vat_classification', 'unclassified');
+        if (!in_array($vatClass, ['exempt_medicine','taxable_13','unclassified'], true)) $vatClass = 'unclassified';
         $desc    = post('description');
         $rack    = post('rack');
 
@@ -41,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         if (!$name)    $errors[] = 'Medicine name is required.';
         if (!$company) $errors[] = 'Company/Manufacturer is required.';
         if (empty($errors)) {
-            $data = ['name'=>$name,'generic_name'=>$generic,'company'=>$company,'category'=>$cat,'hsn_code'=>$hsn,'gst_percent'=>$gst,'description'=>$desc,'rack_location'=>$rack,'updated_at'=>date('Y-m-d H:i:s')];
+            $data = ['name'=>$name,'generic_name'=>$generic,'company'=>$company,'category'=>$cat,'hsn_code'=>$hsn,'vat_classification'=>$vatClass,'description'=>$desc,'rack_location'=>$rack,'updated_at'=>date('Y-m-d H:i:s')];
             if ($act==='edit'&&$id) { $db->update('medicines',fn($m)=>$m['id']===$id,$data); setFlash('success','"'.$name.'" updated.'); }
             else { $data['created_at']=date('Y-m-d H:i:s'); $db->insert('medicines',$data); setFlash('success','"'.$name.'" added.'); }
             header('Location: index.php?p=medicines'); exit;
@@ -71,13 +72,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $errors[] = 'No valid medicine rows found. Ensure the file has a header row with at least a "name" column and one data row.';
             }
             if (!empty($importPreview)) {
-                // Collect any GST warnings from rows, strip _gst_warn before storing
-                $gstWarns=[];
-                foreach($importPreview as &$pr){ if(isset($pr['_gst_warn'])){ $gstWarns[]=$pr['_gst_warn']; unset($pr['_gst_warn']); } }
-                unset($pr);
                 startSession();
                 $_SESSION['med_import'] = $importPreview;
-                if(!empty($gstWarns)) $_SESSION['med_import_warns']=$gstWarns;
+                $_SESSION['med_import_warns']=['Imported products will be Not Classified / Needs Review until staff assign a Nepal VAT classification.'];
             }
         }
     }
@@ -96,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                             $cats[] = $r['category'];
                         }
                     }
-                    $db->insert('medicines',['name'=>trim($r['name']),'generic_name'=>trim($r['generic']),'company'=>trim($r['company']),'category'=>trim($r['category']),'hsn_code'=>trim($r['hsn']),'gst_percent'=>(float)($r['gst']??12),'rack_location'=>trim($r['rack']),'created_at'=>date('Y-m-d H:i:s')]);
+                    $db->insert('medicines',['name'=>trim($r['name']),'generic_name'=>trim($r['generic']),'company'=>trim($r['company']),'category'=>trim($r['category']),'hsn_code'=>trim($r['hsn']),'vat_classification'=>$r['vat_classification']??'unclassified','rack_location'=>trim($r['rack']),'created_at'=>date('Y-m-d H:i:s')]);
                     $imp++;
                 } catch (Throwable $ex) {
                     $errs[] = 'Row "'.e($r['name']??'?').'": '.$ex->getMessage();
@@ -121,8 +118,8 @@ if (get('action')==='sample_csv_dl') {
     header('Content-Disposition: attachment; filename="medicines_sample.csv"');
     // UTF-8 BOM so Excel opens without mojibake
     echo "\xEF\xBB\xBF";
-    echo "name,generic,company,category,hsn,gst,rack\r\n";
-    $sampleRows=[['Paracetamol 500mg','Acetaminophen','Sun Pharma','Tablet','30049099','12','A-1'],['Amoxicillin 250mg','Amoxicillin','Cipla','Capsule','30041099','12','B-3'],['Omeprazole 20mg','Omeprazole','Mankind','Capsule','30049099','12','C-2']];
+    echo "name,generic,company,category,hsn,vat_classification,rack\r\n";
+    $sampleRows=[['Paracetamol 500mg','Acetaminophen','Manufacturer','Tablet','30049099','unclassified','A-1']];
     foreach($sampleRows as $sr) echo implode(',', $sr)."\r\n";
     exit;
 }
@@ -159,6 +156,7 @@ if ($db instanceof MySQLDB) {
 }
 
 $edit=null; if(get('action')==='edit'&&getInt('id'))$edit=$db->findOne('medicines',fn($m)=>$m['id']===getInt('id'));
+$unclassifiedCount=$db->count('medicines',fn($m)=>medicineVatClass($m)==='unclassified');
 startSession();
 if(!empty($_SESSION['med_import'])&&empty($importPreview))$importPreview=$_SESSION['med_import'];
 
@@ -172,7 +170,7 @@ if (get('action') === 'export_csv') {
     echo "\xEF\xBB\xBF";
     $fp = fopen('php://output', 'w');
     // Headers match the import template column order exactly
-    fputcsv($fp, ['name','generic','company','category','hsn','gst','rack','description']);
+    fputcsv($fp, ['name','generic','company','category','hsn','vat_classification','rack','description']);
     foreach($allMeds as $m) {
         fputcsv($fp, [
             $m['name']          ?? '',
@@ -180,7 +178,7 @@ if (get('action') === 'export_csv') {
             $m['company']       ?? '',
             $m['category']      ?? '',
             $m['hsn_code']      ?? '',
-            isset($m['gst_percent']) ? (float)$m['gst_percent'] : 12,
+            medicineVatClass($m),
             $m['rack_location'] ?? '',
             $m['description']   ?? '',
         ]);
@@ -214,16 +212,9 @@ function parseCsvMedicines(string $path): array {
         $m=[]; foreach($header as $i=>$col)$m[$col]=trim($row[$i]??'');
         $name=$m['name']??$m['medicine_name']??$m['medicine']??'';
         if(trim($name)==='')continue;
-        // GST validation: must be numeric 0-28 or default 12
-        $gstRaw=$m['gst']??$m['gst_percent']??$m['gst%']??'';
-        if($gstRaw!==''&&!is_numeric($gstRaw)){
-            // reject row with bad GST format — use error marker so caller can report
-            $rows[]=['name'=>trim($name),'generic'=>trim($m['generic']??$m['generic_name']??''),'company'=>trim($m['company']??$m['manufacturer']??''),'category'=>trim($m['category']??$m['dosage_form']??''),'hsn'=>trim($m['hsn']??$m['hsn_code']??''),'gst'=>12,'rack'=>trim($m['rack']??$m['rack_location']??''),'_gst_warn'=>"Row {$rowNum}: GST '".htmlspecialchars($gstRaw,ENT_QUOTES)."' not numeric, defaulted to 12%"];
-            continue;
-        }
-        $gst=$gstRaw===''?12:(float)$gstRaw;
-        $gst=max(0,min(28,$gst)); // clamp to valid GST slab range (0–28%)
-        $rows[]=['name'=>trim($name),'generic'=>trim($m['generic']??$m['generic_name']??''),'company'=>trim($m['company']??$m['manufacturer']??''),'category'=>trim($m['category']??$m['dosage_form']??''),'hsn'=>trim($m['hsn']??$m['hsn_code']??''),'gst'=>$gst,'rack'=>trim($m['rack']??$m['rack_location']??'')];
+        $vatClass = $m['vat_classification'] ?? 'unclassified';
+        if (!in_array($vatClass, ['exempt_medicine','taxable_13','unclassified'], true)) $vatClass = 'unclassified';
+        $rows[]=['name'=>trim($name),'generic'=>trim($m['generic']??$m['generic_name']??''),'company'=>trim($m['company']??$m['manufacturer']??''),'category'=>trim($m['category']??$m['dosage_form']??''),'hsn'=>trim($m['hsn']??$m['hsn_code']??''),'vat_classification'=>$vatClass,'rack'=>trim($m['rack']??$m['rack_location']??'')];
     }
     fclose($handle); @unlink($tmp); return $rows;
 }
@@ -254,7 +245,7 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
   <div class="card-hdr"><div class="card-title">Import Medicines from CSV</div><button type="button" class="btn btn-ghost btn-sm" onclick="toggleImport()">Close</button></div>
   <div class="card-body">
     <?php
-    // Show GST warnings if any
+    // Show VAT warnings if any
     if(!empty($_SESSION['med_import_warns'])):
         foreach($_SESSION['med_import_warns'] as $w): ?>
     <div class="alert alert-warning" style="margin-bottom:8px"><span class="alert-body">&#9888; <?=e($w)?></span></div>
@@ -269,14 +260,14 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
         <button type="submit" class="btn btn-primary">&#128269; Preview</button>
       </div>
       <div class="form-hint" style="margin-top:8px">
-        Columns: <strong>name</strong>, generic, company, category, hsn, gst (%), rack. First row must be headers.
+        Columns: <strong>name</strong>, generic, company, category, hsn, vat_classification, rack. Unknown classifications need review.
         &nbsp;&mdash;&nbsp;<a href="index.php?p=medicines&action=sample_csv_dl" style="font-size:.8rem">&#8595; Download Sample CSV</a>
       </div>
     </form>
     <?php else:?>
     <div style="margin-bottom:12px"><strong><?=count($importPreview)?></strong> medicine(s) ready to import. Exact duplicates (by name) will be skipped.</div>
     <div class="table-wrap" style="max-height:260px;overflow-y:auto"><table class="tbl">
-      <thead><tr><th>#</th><th>Name</th><th>Generic</th><th>Company</th><th>Form</th><th>GST%</th><th>Rack</th></tr></thead>
+      <thead><tr><th>#</th><th>Name</th><th>Generic</th><th>Company</th><th>Form</th><th>VAT Classification</th><th>Rack</th></tr></thead>
       <tbody>
       <?php foreach(array_slice($importPreview,0,50) as $ri=>$r):?>
       <tr>
@@ -285,7 +276,7 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
         <td class="text-sm"><?=e($r['generic']?:'&mdash;')?></td>
         <td class="text-sm"><?=e($r['company']?:'&mdash;')?></td>
         <td><?=e($r['category']?:'&mdash;')?></td>
-        <td class="text-sm"><?=e($r['gst'])?>%</td>
+        <td class="text-sm"><?=e(vatClassLabel($r['vat_classification']??'unclassified'))?></td>
         <td class="text-sm"><?=e($r['rack']?:'&mdash;')?></td>
       </tr>
       <?php endforeach; if(count($importPreview)>50):?><tr><td colspan="7" class="tc text-muted text-sm">...and <?=count($importPreview)-50?> more rows (all will be imported)</td></tr><?php endif;?>
@@ -326,6 +317,7 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
 </div></div>
 
 <!-- Medicine list -->
+<?php if($unclassifiedCount>0):?><div class="alert alert-warning"><span class="alert-body"><strong><?=$unclassifiedCount?> product(s) need VAT review.</strong> Check product identity and applicable HS code, then set VAT classification before sales.</span></div><?php endif;?>
 <div class="card">
   <div class="card-hdr"><div class="card-title">Medicine List</div><span class="text-sm text-muted"><?=$pag['total']?> result(s)</span></div>
   <div class="card-body p0">
@@ -333,7 +325,7 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
     <div class="empty-state"><p>No medicines found. Add one to get started.</p></div>
     <?php else:?>
     <div class="table-wrap"><table class="tbl" id="lsearchTbl">
-      <thead><tr><th>Name</th><th>Generic</th><th>Company</th><th>Form</th><th>GST%</th><th>Rack</th><th>Stock</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Generic</th><th>Company</th><th>Form</th><th>VAT Classification</th><th>Rack</th><th>Stock</th><th></th></tr></thead>
       <tbody>
       <?php foreach($pag['items'] as $m):
         $stock=(int)$db->sum('batches','quantity',fn($b)=>($b['medicine_id']??0)===$m['id']);
@@ -343,7 +335,7 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
         <td class="text-sm"><?=e($m['generic_name']??'&mdash;')?></td>
         <td class="text-sm"><?=e($m['company']??'&mdash;')?></td>
         <td><?php if(!empty($m['category'])):?><span class="chip chip-blue"><?=e($m['category'])?></span><?php else:?>&mdash;<?php endif;?></td>
-        <td class="text-sm"><?=e($m['gst_percent']??0)?>%</td>
+        <td class="text-sm"><?=e(vatClassLabel(medicineVatClass($m)))?></td>
         <td class="text-sm text-muted"><?=e($m['rack_location']??'&mdash;')?></td>
         <td><?=stockChip($stock)?></td>
         <td><div class="flex gap-1">
@@ -386,9 +378,9 @@ $cats=array_column($db->table('categories'),'name'); sort($cats);
       </div>
       <div class="form-row-3">
         <div class="form-group"><label class="form-label">HSN Code</label><input class="form-control" type="text" name="hsn" value="<?=e($edit['hsn_code']??post('hsn'))?>" placeholder="30049099"></div>
-        <div class="form-group"><label class="form-label">GST %</label>
-          <select class="form-control" name="gst_pct">
-            <?php foreach([0,5,12,18,28] as $g):?><option value="<?=$g?>" <?=(float)($edit['gst_percent']??post('gst_pct','12'))==(float)$g?'selected':''?>><?=$g?>%</option><?php endforeach;?>
+        <div class="form-group"><label class="form-label">Nepal VAT Classification</label>
+          <select class="form-control" name="vat_classification">
+            <?php foreach(['unclassified'=>'Not Classified / Needs Review','exempt_medicine'=>'VAT Exempt — Eligible Medicine','taxable_13'=>'VAT Taxable — 13%'] as $v=>$label):?><option value="<?=e($v)?>" <?=medicineVatClass($edit??[])===$v?'selected':''?>><?=e($label)?></option><?php endforeach;?>
           </select>
         </div>
         <div class="form-group"><label class="form-label">Rack / Location</label><input class="form-control" type="text" name="rack" value="<?=e($edit['rack_location']??post('rack'))?>" placeholder="A-12"></div>

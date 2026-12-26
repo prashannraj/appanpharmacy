@@ -6,7 +6,7 @@ Appan Pharmacy Management System uses MySQL 8+ / MariaDB with strict relational 
 ## Core Entities & Relationships
 1. **users**: System administrators and staff (`id`, `username`, `password_hash`, `role`, `status`, `created_at`, `updated_at`).
 2. **suppliers**: Medicine and equipment suppliers (`id`, `name`, `contact_person`, `phone`, `email`, `address`, `pan_vat`, `status`, `created_at`).
-3. **medicines**: Master medicine catalog (`id`, `code`, `name`, `generic_name`, `category_id`, `dosage_form`, `unit`, `hsn_code`, `gst_vat_rate`, `rack_location`, `min_stock_level`).
+3. **medicines**: Master medicine catalog (`id`, `code`, `name`, `generic_name`, `category_id`, `dosage_form`, `unit`, `hsn_code`, `vat_classification`, `rack_location`, `min_stock_level`).
 4. **batches**: Inventory batches linked to medicines and purchase orders (`id`, `medicine_id`, `batch_number`, `purchase_price`, `mrp`, `quantity`, `manufacturing_date`, `expiry_date`, `status`).
 5. **purchase_orders**: Supplier purchase orders (`id`, `supplier_id`, `order_date`, `status`, `total_amount`, `created_by`).
 6. **purchase_order_items**: Line items for purchase orders.

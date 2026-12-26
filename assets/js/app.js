@@ -1,13 +1,13 @@
 ﻿/**
- * Appan Pharmacy Management System v1.0 â€” App JavaScript
+ * Appan Pharmacy Management System v1.0 ? App JavaScript
  * Developed by Appan Technology Pvt. Ltd.
  */
 
-/* â”€â”€ Modal helpers (needed early by inline onclick) â”€â”€ */
+/*  Modal helpers (needed early by inline onclick)  */
 function openModal(id)  { var el = document.getElementById(id); if (el) el.classList.add('open'); }
 function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.remove('open'); }
 
-/* â”€â”€ Bar chart â”€â”€ */
+/*  Bar chart  */
 function drawBarChart(containerId, values, color) {
     var el = document.getElementById(containerId);
     if (!el || !values || !values.length) return;
@@ -24,7 +24,7 @@ function drawBarChart(containerId, values, color) {
     el.innerHTML         = html;
 }
 
-/* â”€â”€ Payment method toggle â”€â”€ */
+/*  Payment method toggle  */
 function togglePayment() {
     var method = document.getElementById('payment_method');
     if (!method) return;
@@ -33,7 +33,7 @@ function togglePayment() {
     if (el) el.style.display = 'block';
 }
 
-/* â”€â”€ PO row add â”€â”€ */
+/*  PO row add  */
 var _poIdx = 1;
 function addPORow(medOpts) {
     var i   = _poIdx++;
@@ -50,7 +50,7 @@ function addPORow(medOpts) {
 }
 
 
-/* â”€â”€ Sidebar (global so onclick attributes can call these) â”€â”€ */
+/*  Sidebar (global so onclick attributes can call these)  */
 function openSidebar() {
     var s = document.getElementById('sidebar');
     var o = document.getElementById('mobOverlay');
@@ -64,7 +64,7 @@ function closeSidebar() {
     if (o) o.classList.remove('open');
 }
 
-/* â”€â”€ Everything that needs DOM ready â”€â”€ */
+/*  Everything that needs DOM ready  */
 document.addEventListener('DOMContentLoaded', function () {
 
     /* Sidebar toggle - bind events in DOMContentLoaded */
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-/* â”€â”€ Searchable Select Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/*  Searchable Select Component  */
 /* Desktop: floating panel below trigger                            */
 /* Mobile: fullscreen modal overlay (like native mobile pickers)    */
 (function(){
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
     display.className = 'srch-sel-display';
     var textEl = document.createElement('span');
     textEl.className = 'srch-sel-text' + (sel.value ? '' : ' placeholder');
-    textEl.textContent = sel.value ? (sel.options[sel.selectedIndex]||{}).text : (sel.dataset.placeholder || 'â€” Select â€”');
+    textEl.textContent = sel.value ? (sel.options[sel.selectedIndex]||{}).text : (sel.dataset.placeholder || '? Select ?');
     var arrow = document.createElement('span');
     arrow.className = 'srch-sel-arrow';
     arrow.innerHTML = '<svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 1 6 7 11 1"/></svg>';

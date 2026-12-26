@@ -10,6 +10,9 @@ $viewItems=$viewSale?$db->find('sales_items',fn($si)=>($si['sale_id']??0)===$vie
 $medMap=[]; foreach($db->table('medicines') as $m) $medMap[$m['id']]=$m;
 $batMap=[]; foreach($db->table('batches')   as $b) $batMap[$b['id']]=$b;
 $cfg=getSettings();
+$hasVatSnapshot=$viewSale&&isset($viewSale['vat_amount']);
+$showVat=vatRegistered($cfg)&&$hasVatSnapshot;
+$legacyTax=($viewSale&&!isset($viewSale['vat_amount']))?(float)($viewSale['gst_amount']??0):0.0;
 $currency=$cfg['currency']??'&#8377;';
 $storeEmail=storeEmail();
 $navItems=['cust_dash'=>['icon'=>'grid','label'=>'My Dashboard'],'cust_orders'=>['icon'=>'orders','label'=>'My Orders'],'cust_messages'=>['icon'=>'mail','label'=>'Messages'],'cust_return'=>['icon'=>'return','label'=>'Return Request'],'cust_profile'=>['icon'=>'user','label'=>'My Profile']];
@@ -51,7 +54,7 @@ portalHeader('My Orders','customer','cust_orders',$navItems,['name'=>'customer_n
         <?php if(!empty($cfg['store_address'])): ?><div style="font-size:.75rem;opacity:.85"><?=e($cfg['store_address'])?></div><?php endif; ?>
         <?php if(!empty($cfg['store_phone'])): ?><div style="font-size:.75rem;opacity:.85">Tel: <?=e($cfg['store_phone'])?></div><?php endif; ?>
         <?php if(!empty($storeEmail)): ?><div style="font-size:.75rem;opacity:.85">Email: <?=e($storeEmail)?></div><?php endif; ?>
-        <?php if(!empty($cfg['store_gst'])): ?><div style="font-size:.78rem;font-weight:700;margin-top:4px">GSTIN: <?=e($cfg['store_gst'])?></div><?php endif; ?>
+        <?php if(vatRegistered($cfg)&&!empty($cfg['store_pan_vat'])): ?><div style="font-size:.78rem;font-weight:700;margin-top:4px">VAT Registration Number: <?=e($cfg['store_pan_vat'])?></div><?php endif; ?>
         <?php if(!empty($cfg['store_dl'])): ?><div style="font-size:.78rem;font-weight:700;margin-top:2px">DL No: <?=e($cfg['store_dl'])?></div><?php endif; ?>
       </div>
       <div style="text-align:right">
@@ -82,18 +85,19 @@ portalHeader('My Orders','customer','cust_orders',$navItems,['name'=>'customer_n
 
     <!-- Items -->
     <div class="table-wrap"><table class="tbl" style="font-size:.82rem">
-      <thead><tr><th>#</th><th>Medicine</th><th>Batch</th><th class="tc">Qty</th><th class="tr">MRP/Unit</th><th class="tr">GST%</th><th class="tr">Taxable</th><th class="tr">GST Amt</th><th class="tr">Amount</th></tr></thead>
+      <thead><tr><th>#</th><th>Medicine</th><th>Batch</th><th class="tc">Qty</th><th class="tr">MRP/Unit</th><?php if($showVat):?><th class="tr">VAT Rate</th><?php endif;?><?php if($showVat):?><th class="tr">Subtotal</th><?php endif;?><?php if($showVat):?><th class="tr">VAT Amount</th><?php endif;?><th class="tr">Amount</th></tr></thead>
       <tbody>
       <?php
-      $totalTaxable=0; $totalGstAmt=0;
+      $totalTaxable=0; $totalVatAmount=0;
       foreach($viewItems as $i=>$si):
         $med=$medMap[$si['medicine_id']??0]??null;
         $bat=$batMap[$si['batch_id']??0]??null;
-        $gstPct=(float)($med['gst_percent']??18);
+        $vatRate=(float)($si['vat_rate']??0);
         $itemAmt=(float)($si['price']??0);
-        $baseAmt=round($itemAmt/(1+$gstPct/100),2);
-        $gstAmtItem=round($itemAmt-$baseAmt,2);
-        $totalTaxable+=$baseAmt; $totalGstAmt+=$gstAmtItem;
+        $baseAmt=(float)($si['vat_base']??$itemAmt);
+        $vatLineAmount=(float)($si['vat_amount']??0);
+        $totalTaxable+=$baseAmt; $totalVatAmount+=$vatLineAmount;
+        if(!$showVat) $vatRate=0;
       ?>
       <tr>
         <td><?=$i+1?></td>
@@ -105,22 +109,23 @@ portalHeader('My Orders','customer','cust_orders',$navItems,['name'=>'customer_n
         <td><code class="mono"><?=e($bat['batch_no']??'—')?></code></td>
         <td class="tc"><?=$si['quantity']?></td>
         <td class="tr"><?=$currency?><?=number_format($si['mrp']??0,2)?></td>
-        <td class="tr"><?=$gstPct?>%</td>
-        <td class="tr"><?=$currency?><?=number_format($baseAmt,2)?></td>
-        <td class="tr"><?=$currency?><?=number_format($gstAmtItem,2)?></td>
-        <td class="tr fw-600"><?=$currency?><?=number_format($itemAmt,2)?></td>
+        <?php if($showVat):?><td class="tr"><?=($vatRate>0?$vatRate.'%':(($si['vat_classification']??'')==='exempt_medicine'?'VAT Exempt':'Not Classified'))?></td><?php endif;?>
+        <?php if($showVat):?><td class="tr"><?=$currency?><?=number_format($baseAmt,2)?></td><?php endif;?>
+        <?php if($showVat):?><td class="tr"><?=$currency?><?=number_format($vatLineAmount,2)?></td><?php endif;?>
+        <td class="tr fw-600"><?=$currency?><?=number_format($baseAmt+$vatLineAmount,2)?></td>
       </tr>
-      <?php endforeach; ?>
+      <?php endforeach; ?><?php if($viewSale&&!isset($viewSale['vat_amount'])) $totalTaxable=(float)($viewSale['total_amount']??$totalTaxable); ?>
       </tbody>
     </table></div>
 
     <!-- Totals -->
     <div style="text-align:right;margin-top:12px">
       <div style="display:inline-block;padding:10px 16px;background:var(--g1);border-radius:var(--rl);font-size:.85rem;min-width:220px">
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Taxable Amount</span><span><?=$currency?><?=number_format($totalTaxable,2)?></span></div>
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Total GST</span><span><?=$currency?><?=number_format($totalGstAmt,2)?></span></div>
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Subtotal after discount</span><span><?=$currency?><?=number_format($totalTaxable,2)?></span></div>
+        <?php if($showVat&&$totalVatAmount>0):?><div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">VAT Amount</span><span><?=$currency?><?=number_format($totalVatAmount,2)?></span></div><?php endif;?>
+        <?php if($legacyTax>0):?><div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px"><span class="text-muted">Legacy tax recorded</span><span><?=$currency?><?=number_format($legacyTax,2)?></span></div><?php endif;?>
         <?php if(($viewSale['discount_amount']??0)>0): ?>
-        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px;color:var(--green)"><span>Discount</span><span>-<?=$currency?><?=number_format($viewSale['discount_amount'],2)?></span></div>
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:4px;color:var(--green)"><span><?=$hasVatSnapshot?'Discount applied (included above)':'Discount'?></span><span><?=$hasVatSnapshot?'':'-'?><?=$currency?><?=number_format($viewSale['discount_amount'],2)?></span></div>
         <?php endif; ?>
         <div style="display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:1rem;border-top:1px solid var(--g3);padding-top:6px;margin-top:4px;color:var(--navy)"><span>Grand Total</span><span><?=$currency?><?=number_format($viewSale['grand_total']??0,2)?></span></div>
         <div style="font-size:.72rem;color:var(--g5);margin-top:3px"><?=amountInWords($viewSale['grand_total']??0)?> only</div>
@@ -134,7 +139,7 @@ portalHeader('My Orders','customer','cust_orders',$navItems,['name'=>'customer_n
       2. Please check the expiry date and batch number before purchase.<br>
       3. This is a computer-generated invoice and does not require a physical signature.<br>
       <?php if(!empty($storeEmail)): ?>4. For queries contact us at <?=e($storeEmail)?><?php if(!empty($cfg['store_phone'])): ?> or <?=e($cfg['store_phone'])?><?php endif; ?><br><?php endif; ?>
-      5. Subject to GST regulations and local jurisdiction.
+      5. Subject to applicable Nepal tax regulations and local jurisdiction.
     </div>
     <div style="text-align:center;margin-top:10px;font-size:.72rem;color:var(--g5)">Thank you for your purchase! We wish you good health.</div>
   </div>

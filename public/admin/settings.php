@@ -14,14 +14,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     verifyCsrf(); $act=post('action');
 
     if($act==='general'){
-        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_pan_vat'=>post('store_pan_vat'),'store_gst'=>post('store_gst'),'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','&#8377;'); $safe=['&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'&#8377;'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
+        $vatStatus=in_array(post('vat_registration_status'),['registered','pan_only'],true)?post('vat_registration_status'):'pan_only';
+        $data=['store_name'=>post('store_name'),'store_address'=>post('store_address'),'store_phone'=>post('store_phone'),'store_email'=>post('store_email'),'store_pan_vat'=>post('store_pan_vat'),'vat_registration_status'=>$vatStatus,'store_dl'=>post('store_dl'),'currency'=>(function(){ $c=post('currency','NPR'); $safe=['NPR','&#8377;','$','&euro;','&pound;','&#165;']; return in_array($c,$safe,true)?$c:'NPR'; })(),'low_qty'=>max(1,postInt('low_qty',10)),'expiry_days'=>max(1,postInt('expiry_days',90)),'updated_at'=>date('Y-m-d H:i:s')];
         // Preserve SMTP fields
         // Preserve all general fields (SMTP only updates SMTP)
         foreach(['smtp_host','smtp_port','smtp_user','smtp_pass','smtp_from','smtp_name','smtp_secure'] as $f) {
             if(isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         // Always preserve store fields when saving general
-        foreach(['store_name','store_address','store_phone','store_email','store_pan_vat','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
+        foreach(['store_name','store_address','store_phone','store_email','store_pan_vat','vat_registration_status','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
             if(!isset($data[$f]) && isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         if($db->count('settings')>0)$db->update('settings',fn($x)=>true,$data);else $db->insert('settings',$data);
@@ -38,7 +39,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if ($smtpFrom && !filter_var($smtpFrom, FILTER_VALIDATE_EMAIL)) $smtpFrom = '';
         $data=['smtp_host'=>post('smtp_host'),'smtp_port'=>postInt('smtp_port',587),'smtp_user'=>post('smtp_user'),'smtp_from'=>$smtpFrom,'smtp_name'=>post('smtp_name'),'smtp_secure'=>$smtpSecure,'updated_at'=>date('Y-m-d H:i:s')];
         // Preserve all store/general fields when saving SMTP
-        foreach(['store_name','store_address','store_phone','store_email','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
+        foreach(['store_name','store_address','store_phone','store_email','store_pan_vat','vat_registration_status','store_gst','store_dl','currency','low_qty','expiry_days','storage','setup_done'] as $f) {
             if(isset($cfg[$f])) $data[$f]=$cfg[$f];
         }
         // SECURITY (M1): Encrypt SMTP password at rest using AES-256-GCM.
@@ -642,13 +643,14 @@ adminHeader('Settings','settings');
           <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="store_email" value="<?=e($cfg['store_email']??'')?>"><div class="form-hint">Used for store contact &amp; notifications.</div></div>
         </div>
         <div class="form-row-2">
-          <div class="form-group"><label class="form-label">PAN/VAT Registration Number</label><input class="form-control" type="text" name="store_pan_vat" value="<?=e($cfg['store_pan_vat']??'')?>" placeholder="e.g. ABCDE1234F 123456789012"></div>
+          <div class="form-group"><label class="form-label">PAN / VAT Registration Number</label><input class="form-control" type="text" name="store_pan_vat" value="<?=e($cfg['store_pan_vat']??'')?>" placeholder="Store PAN or VAT registration number"><div class="form-hint">Enter your existing store identifier. PAN alone does not enable VAT collection.</div></div>
+          <div class="form-group"><label class="form-label">VAT Registration Status</label><select class="form-control" name="vat_registration_status"><option value="pan_only" <?=!vatRegistered($cfg)?'selected':''?>>PAN Only / Not VAT Registered</option><option value="registered" <?=vatRegistered($cfg)?'selected':''?>>VAT Registered</option></select></div>
         </div>
         <div class="form-row-2">
           <div class="form-group"><label class="form-label">Drug Licence (DL) Number</label><input class="form-control" type="text" name="store_dl" value="<?=e($cfg['store_dl']??'')?>" placeholder="DL No. e.g. MH-XX-12345"><div class="form-hint">Used on all invoices and purchase orders.</div></div>
           <div class="form-group"><label class="form-label">Currency</label>
             <select class="form-control" name="currency">
-              <?php $currOpts=['&#8377;'=>'&#8377; INR — Rupee','रु.'=>'रु. NPR — Nepalese Rupee','$'=>'$ USD — Dollar','&euro;'=>'&euro; EUR — Euro','&pound;'=>'&pound; GBP — Pound']; $curSym=currencySymbol();
+              <?php $currOpts=['NPR'=>'NPR — Nepalese Rupee','&#8377;'=>'INR — Indian Rupee','$'=>'USD — Dollar','&euro;'=>'EUR — Euro','&pound;'=>'GBP — Pound']; $curSym=currencySymbol();
               foreach($currOpts as $sym=>$lbl):?>
               <option value="<?=e($sym)?>" <?=$curSym===$sym?'selected':''?>><?=$lbl?></option>
               <?php endforeach;?>
@@ -802,13 +804,13 @@ adminHeader('Settings','settings');
     <div class="card-body">
       <form method="POST" id="paymentMethodsForm"><?=csrfField()?><input type="hidden" name="action" value="payment_methods">
         <input type="hidden" name="payment_methods" id="payment_methods_json" value="<?=e($cfg['payment_methods'] ?? '[]')?>">
-        
+
         <div style="font-size:.81rem;color:var(--g6);margin-bottom:14px;line-height:1.5">
           Enable the payment options staff can select in POS. Gateway credentials are encrypted when saved; this screen does not process payments.
         </div>
-        
+
         <div id="paymentMethodsContainer"></div>
-        
+
         <div class="flex gap-2 pm-save-row">
           <button type="submit" class="btn btn-primary">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

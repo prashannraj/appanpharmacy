@@ -32,9 +32,9 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 
 ## Disclosure History
 
-### 3.2.0 â€” November 2026
+### 3.2.0 - November 2026
 * **Reported by:** Peter Wilfahrt ([GitHub](https://github.com/p-w) | [Web](https://pw.is))
-* **Overview:** Peter identified a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`). The `save_prices` POST branch was gated only on a status value that silently defaulted to `pending` when the supplied `po_id` did not belong to the requesting supplier, and the subsequent price/status writes were keyed only on `po_id` with no ownership check. This allowed an authenticated supplier to set arbitrary line-item prices and totals, and flip the status, on any purchase order in the system â€” including ones belonging to other suppliers. He reported the issue privately via GitHub Private Vulnerability Reporting with a proof of concept and a ready-to-apply patch.
+* **Overview:** Peter identified a broken access control issue in the supplier purchase-order handler (`public/supplier/orders.php`). The `save_prices` POST branch was gated only on a status value that silently defaulted to `pending` when the supplied `po_id` did not belong to the requesting supplier, and the subsequent price/status writes were keyed only on `po_id` with no ownership check. This allowed an authenticated supplier to set arbitrary line-item prices and totals, and flip the status, on any purchase order in the system - including ones belonging to other suppliers. He reported the issue privately via GitHub Private Vulnerability Reporting with a proof of concept and a ready-to-apply patch.
 
 | ID | Severity | Issue Summary |
 | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 
 ---
 
-### 3.1.0 â€” November 2026
+### 3.1.0 - November 2026
 * **Reported by:** Peter Wilfahrt ([GitHub](https://github.com/p-w) | [Web](https://pw.is))
 * **Overview:** Peter identified missing authentication on the `get_batches` endpoint (`public/admin/get_batches.php`), which called `startSession()` instead of `requireStaff()`, allowing unauthenticated inventory enumeration (batch numbers, stock quantities, MRPs, and expiry dates). He reported the issue privately via GitHub Private Vulnerability Reporting with a ready-to-apply patch.
 
@@ -59,7 +59,7 @@ We follow a **90-day coordinated disclosure window** from the date of first cont
 
 ---
 
-### 3.0.0 â€” October 2026
+### 3.0.0 - October 2026
 * **Reported by:** Anil Kumar Voleti ([LinkedIn Profile](https://www.linkedin.com/in/voleti-anil/))
 * **Overview:** Anil identified two critical vulnerabilities in Appan Pharmacy Management System 2.0.0 through independent research on a local installation. He reported them privately, coordinated the timeline, and performed independent patch verification against the `v3.0.0` release.
 

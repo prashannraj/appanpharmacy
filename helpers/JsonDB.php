@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Appan Pharmacy Management System - JsonDB Engine
  * Developed by Appan Technology Pvt. Ltd. | techappan@gmail.com
