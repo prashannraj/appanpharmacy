@@ -102,7 +102,7 @@ Appan Pharmacy Management System/
 
 ## Security
 
-Appan Pharmacy Management System follows strict security guidelines. Version **3.0.0** resolved 19 security issues across critical, high, medium, and low severity tiers, **v3.1.0** resolved an unauthenticated inventory enumeration issue (`CWE-306` / `CWE-200`) on `get_batches.php` by enforcing `requireStaff()`, and **v1.0.0** resolves a broken access control / IDOR issue (`CWE-639`) that let a supplier tamper with another supplier's purchase order prices and status. Refer to [SECURITY.md](SECURITY.md) for vulnerability disclosure policies and [CHANGELOG.md](CHANGELOG.md) for complete patch details.
+Appan Pharmacy Management System follows strict security guidelines. Version **1.0.0** resolved 19 security issues across critical, high, medium, and low severity tiers, **v3.1.0** resolved an unauthenticated inventory enumeration issue (`CWE-306` / `CWE-200`) on `get_batches.php` by enforcing `requireStaff()`, and **v1.0.0** resolves a broken access control / IDOR issue (`CWE-639`) that let a supplier tamper with another supplier's purchase order prices and status. Refer to [SECURITY.md](SECURITY.md) for vulnerability disclosure policies and [CHANGELOG.md](CHANGELOG.md) for complete patch details.
 
 Key protections built into Appan Pharmacy Management System:
 
